@@ -1,0 +1,77 @@
+import { createMcpHandler } from "mcp-handler";
+import { z } from "zod";
+import { getFirecrawl } from "@/lib/firecrawl";
+
+// Servidor MCP del equipo. Cualquier agente (Claude, ElevenLabs, etc.)
+// se conecta a https://<tu-app>.vercel.app/api/mcp y puede usar estas herramientas.
+const handler = createMcpHandler(
+  (server) => {
+    // Herramienta 1: buscar en la web con Firecrawl
+    server.registerTool(
+      "buscar_web",
+      {
+        title: "Buscar en la web",
+        description:
+          "Busca páginas en internet (por ejemplo sitios .gob.cl) y devuelve título, enlace y resumen.",
+        inputSchema: z.object({
+          consulta: z.string().describe("Qué buscar, por ejemplo 'subsidios vivienda site:gob.cl'"),
+          limite: z.number().int().min(1).max(10).default(5),
+        }),
+      },
+      async ({ consulta, limite }) => {
+        const resultado = await getFirecrawl().search(consulta, { limit: limite });
+        const paginas = (resultado.web ?? []).map((r) =>
+          "url" in r ? { titulo: r.title, url: r.url, resumen: r.description } : r,
+        );
+        return { content: [{ type: "text", text: JSON.stringify(paginas, null, 2) }] };
+      },
+    );
+
+    // Herramienta 2: leer una página y devolverla como texto
+    server.registerTool(
+      "leer_pagina",
+      {
+        title: "Leer página",
+        description: "Lee una página web y devuelve su contenido como texto (markdown).",
+        inputSchema: z.object({
+          url: z.string().url().describe("Dirección de la página a leer"),
+        }),
+      },
+      async ({ url }) => {
+        const doc = await getFirecrawl().scrape(url, { formats: ["markdown"] });
+        const texto = (doc.markdown ?? "").slice(0, 20000);
+        return { content: [{ type: "text", text: texto || "La página no devolvió texto." }] };
+      },
+    );
+
+    // Herramienta 3: Croma (datos de gobierno). PENDIENTE: completar en el hackatón
+    // cuando tengamos la documentación y la clave de Croma.
+    server.registerTool(
+      "consultar_croma",
+      {
+        title: "Consultar datos de gobierno (Croma)",
+        description: "Consulta datos de gobierno a través de la API de Croma. (Aún no conectada.)",
+        inputSchema: z.object({
+          pregunta: z.string().describe("Qué dato de gobierno se necesita"),
+        }),
+      },
+      async ({ pregunta }) => {
+        if (!process.env.CROMA_API_KEY) {
+          return {
+            content: [
+              {
+                type: "text",
+                text: `Croma aún no está conectada. Pregunta recibida: "${pregunta}". Usa buscar_web mientras tanto.`,
+              },
+            ],
+          };
+        }
+        // TODO: llamar a la API de Croma aquí.
+        return { content: [{ type: "text", text: "Pendiente de implementar." }] };
+      },
+    );
+  },
+  { serverInfo: { name: "gobierno-para-agentes", version: "0.1.0" } },
+);
+
+export { handler as GET, handler as POST };
