@@ -8,7 +8,7 @@ export default function Home() {
       </p>
       <div className="rounded-lg border p-4">
         <p className="font-semibold">Conecta tu agente a:</p>
-        <code className="text-sm">/api/mcp</code>
+        <code className="text-sm">https://hack-infra-futuro-gamma.vercel.app/api/mcp</code>
       </div>
     </main>
   );

@@ -29,4 +29,4 @@ Hackatón presencial de 24 h, sábado 5 y domingo 6 de diciembre de 2026, en la 
 - `npm install`: instalar dependencias (una vez).
 - `npm run dev`: ver la app en http://localhost:3000 (el MCP queda en http://localhost:3000/api/mcp).
 - `npm run build`: comprobar que todo compila antes de publicar.
-- Publicar: hacer push a `main`; Vercel publica solo.
+- Publicar: hacer push a `main`; Vercel publica solo en https://hack-infra-futuro-gamma.vercel.app (MCP en `/api/mcp`).
