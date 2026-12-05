@@ -11,4 +11,4 @@
 - Conectar Croma (`consultar_croma`).
 - Elegir el problema y la demo.
 - 2026-12-05: Nueva herramienta `leer_notas` en el MCP (lee la bóveda de Obsidian), conexión del equipo en `.mcp.json` y configuración compartida de Obsidian.
-- 2026-12-05: Publicado el MCP con `leer_notas`. Pendiente: poner MCP_TOKEN en Vercel y abrir el acceso (Standard Protection).
+- 2026-12-05: Publicado el MCP con `leer_notas`. MCP_TOKEN puesto en Vercel y acceso abierto (Standard Protection); probado: sin clave responde 401, con clave funcionan leer_notas y buscar_web.

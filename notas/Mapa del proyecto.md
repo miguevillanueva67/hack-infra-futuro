@@ -17,7 +17,7 @@ flowchart LR
     end
     subgraph NUBE["☁️ Internet"]
         GH["GitHub (privado)<br/>código + notas"]
-        VC["Vercel (privado)<br/>app publicada"]
+        VC["Vercel<br/>app publicada"]
         MCP["Servidor MCP<br/>/api/mcp"]
         FC["Firecrawl<br/>buscar y leer webs"]
         CR["Croma<br/>datos de gobierno<br/>(clave en el evento)"]
@@ -39,7 +39,7 @@ flowchart LR
 | Pieza | Qué es | Para qué sirve en el hackatón | Dónde está |
 |---|---|---|---|
 | **GitHub** | Donde se guarda el código y las notas, con historial. | Todo el equipo trabaja sobre lo mismo. | github.com/miguevillanueva67/hack-infra-futuro (privado) |
-| **Vercel** | Servicio que publica la app en internet. | Cada vez que se sube algo a GitHub, Vercel lo publica solo en 1 a 2 minutos. | hack-infra-futuro-gamma.vercel.app (privado: solo con tu sesión de Vercel) |
+| **Vercel** | Servicio que publica la app en internet. | Cada vez que se sube algo a GitHub, Vercel lo publica solo en 1 a 2 minutos. | hack-infra-futuro-gamma.vercel.app (dirección principal pública; el MCP pide clave) |
 | **App web** | Página hecha con Next.js. | Aquí irá la parte visual de la demo, si la necesitamos. | `app/page.tsx` |
 | **Servidor MCP** | Un "enchufe estándar" que cualquier agente de IA puede usar. | **Es el corazón del desafío**: infraestructura que los agentes pueden usar. | `app/api/mcp/route.ts` |
 | **Firecrawl** | Servicio que busca y lee páginas web. | Le da al MCP información pública de sitios .gob.cl. Ya funciona. | Herramientas `buscar_web` y `leer_pagina` |
@@ -60,8 +60,8 @@ flowchart LR
 6. **Si algo falla más de 20 minutos:** "simplifica".
 
 ## Seguridad y privacidad
-- El repo es privado. La app en Vercel es privada (Deployment Protection: All Deployments).
-- **Para la demo:** si un agente externo (ElevenLabs, Claude con conector) o los jueces deben entrar, desactiva la protección en Vercel → Settings → Deployment Protection, y actívala de nuevo al terminar. Opcional: crear `MCP_TOKEN` en Vercel para que el MCP pida contraseña.
+- El repo es privado. En Vercel usamos **Standard Protection**: la dirección principal es pública y las demás piden sesión.
+- El MCP pide la clave `MCP_TOKEN`. Los agentes externos (ElevenLabs, conectores) necesitan esa clave para entrar.
 - Las claves solo van en `.env.local` y en Vercel. Nunca en notas, chats grupales ni GitHub.
 
 ## Estado
@@ -69,4 +69,5 @@ flowchart LR
 - ✅ Repo, app y MCP publicados y probados (búsqueda real en gob.cl).
 - ✅ Tu PC: Git, Node.js, proyecto instalado, Claude Code con ícono, Obsidian.
 - ✅ Notas: [[Ideas]], [[Pitch]], [[Equipo y horario]], [[Guía de instalación del equipo]].
+- ✅ MCP abierto al equipo con clave, incluida la herramienta `leer_notas` (Obsidian).
 - ⏳ Pendiente: clave de Croma (en el evento), invitar al equipo al repo, elegir la idea el sábado a las 17:30.

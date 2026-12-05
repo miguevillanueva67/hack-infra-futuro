@@ -10,7 +10,7 @@ Los pasos sirven para Windows; cuando en Mac cambia algo, está indicado con �
 1. Invitar a cada integrante al repo en GitHub: github.com/miguevillanueva67/hack-infra-futuro → **Settings** → **Collaborators** → **Add people** → su usuario de GitHub.
 2. Compartir la clave de Firecrawl **por mensaje privado** (nunca en un grupo, en notas ni en GitHub). Otra opción: que cada uno cree su propia cuenta gratis en firecrawl.dev.
 3. Compartir la clave del MCP (`MCP_TOKEN`) **por mensaje privado**.
-4. En Vercel → Settings → Deployment Protection → Vercel Authentication: elegir **Standard Protection**, para que la dirección principal acepte al equipo (el MCP sigue pidiendo clave).
+4. ✅ Hecho (2026-12-05): Vercel quedó en **Standard Protection**; la dirección principal es pública y el MCP pide clave.
 
 ---
 
@@ -21,7 +21,7 @@ Los pasos sirven para Windows; cuando en Mac cambia algo, está indicado con �
 | GitHub | github.com → Sign up | Envía tu usuario a Miguel para que te invite. |
 | Claude | claude.ai | Necesitas un plan que incluya Claude Code (Pro o superior). |
 | Firecrawl (opcional) | firecrawl.dev | Solo si no usas la clave de Miguel. |
-| Vercel | No es necesaria | Solo Miguel publica. |
+| Vercel | No es necesaria | Se publica sola al subir cambios a `main`. |
 
 Después de que Miguel te invite, **acepta la invitación** en el correo que te envía GitHub (o en github.com/notifications).
 
@@ -126,6 +126,7 @@ El MCP publicado muestra las notas de la última versión subida a GitHub. Para 
 - [ ] `git --version` y `node -v` muestran números.
 - [ ] La carpeta `Documents\hack-infra-futuro` existe y `npm install` terminó sin errores.
 - [ ] `.env.local` tiene la clave de Firecrawl.
+- [ ] Configuré `MCP_TOKEN` (Parte 6) y Claude Code muestra las notas con el MCP **gobierno**.
 - [ ] Claude Code abre la carpeta y "levanta la app" muestra la página en localhost:3000.
 - [ ] (Opcional) Obsidian abre la bóveda `notas`.
 - [ ] Computador cargado y con cargador para 24 horas.
