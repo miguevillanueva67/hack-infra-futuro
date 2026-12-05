@@ -23,6 +23,7 @@ Hackatón presencial de 24 h, sábado 5 y domingo 6 de diciembre de 2026, en la 
 ## Claves (secretos)
 - Van en `.env.local` (copiar desde `.env.example`). Ese archivo **nunca** se sube a GitHub.
 - En Vercel van en Settings > Environment Variables.
+- `MCP_TOKEN` es la contraseña del MCP. Los agentes se conectan con `.../api/mcp?clave=<MCP_TOKEN>`. No la escribas en notas ni en el código.
 - Nunca escribas una clave en el código, en `notas/` ni en un commit.
 
 ## Comandos

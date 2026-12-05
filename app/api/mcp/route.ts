@@ -74,4 +74,19 @@ const handler = createMcpHandler(
   { serverInfo: { name: "gobierno-para-agentes", version: "0.1.0" } },
 );
 
-export { handler as GET, handler as POST };
+// Contraseña simple: si MCP_TOKEN está definida en Vercel, el MCP solo responde
+// a quien la envíe como "Authorization: Bearer <clave>" o como ?clave=<clave> en la URL.
+async function conClave(req: Request): Promise<Response> {
+  const clave = process.env.MCP_TOKEN;
+  if (clave) {
+    const url = new URL(req.url);
+    const enviada =
+      req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ?? url.searchParams.get("clave");
+    if (enviada !== clave) {
+      return new Response("No autorizado: falta la clave del MCP.", { status: 401 });
+    }
+  }
+  return handler(req);
+}
+
+export { conClave as GET, conClave as POST };
