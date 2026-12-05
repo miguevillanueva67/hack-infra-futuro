@@ -8,5 +8,6 @@ Bóveda compartida del equipo. Claude Code lee estas notas para trabajar con el 
 - [[Avances]]: qué está hecho y qué falta
 - [[Pitch]]: guion de 2 minutos
 - [[Equipo y horario]]: roles y cronograma
+- [[Guía de instalación del equipo]]: qué instalar antes del hackatón
 
 **Para sincronizar:** pídele a Claude "trae los últimos cambios" antes de empezar y "guarda y sube mis notas" al terminar.
