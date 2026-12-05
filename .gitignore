@@ -43,5 +43,5 @@ next-env.d.ts
 !.env.example
 
 # obsidian (configuración personal)
-notas/.obsidian/workspace*.json
+notas/.obsidian/
 .claude/settings.local.json
