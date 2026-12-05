@@ -2,6 +2,7 @@
 
 Bóveda compartida del equipo. Claude Code lee estas notas para trabajar con el mismo contexto.
 
+- [[Mapa del proyecto]]: qué hicimos y cómo funciona cada pieza (empieza aquí)
 - [[Reto]]: qué vamos a construir y para quién
 - [[Ideas]]: ideas para el track de gobierno
 - [[Decisiones]]: lo que ya decidimos y por qué
