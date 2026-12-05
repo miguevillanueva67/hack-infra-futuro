@@ -9,7 +9,8 @@ Los pasos sirven para Windows; cuando en Mac cambia algo, está indicado con �
 
 1. Invitar a cada integrante al repo en GitHub: github.com/miguevillanueva67/hack-infra-futuro → **Settings** → **Collaborators** → **Add people** → su usuario de GitHub.
 2. Compartir la clave de Firecrawl **por mensaje privado** (nunca en un grupo, en notas ni en GitHub). Otra opción: que cada uno cree su propia cuenta gratis en firecrawl.dev.
-3. Recordar: la app publicada en Vercel es privada y solo Miguel la ve. El resto prueba en su computador (`localhost`), y al hacer push a `main` Vercel publica solo.
+3. Compartir la clave del MCP (`MCP_TOKEN`) **por mensaje privado**.
+4. En Vercel → Settings → Deployment Protection → Vercel Authentication: elegir **Standard Protection**, para que la dirección principal acepte al equipo (el MCP sigue pidiendo clave).
 
 ---
 
@@ -97,7 +98,22 @@ No necesitas Obsidian Sync (es de pago): las notas se sincronizan por GitHub.
 
 ---
 
-## Parte 6. Conectores opcionales en Claude
+## Parte 6. Conectarte al MCP del equipo (2 min)
+
+El proyecto ya trae la conexión (archivo `.mcp.json`). Solo falta tu copia de la clave.
+
+1. Abre **PowerShell**, pega esta línea cambiando `PEGA_LA_CLAVE` por la clave que te mandó Miguel, y presiona Enter:
+   `[Environment]::SetEnvironmentVariable('MCP_TOKEN', 'PEGA_LA_CLAVE', 'User')`
+   - 🍎 Mac (Terminal): `echo 'export MCP_TOKEN="PEGA_LA_CLAVE"' >> ~/.zshrc`, y abre Claude Code desde una Terminal nueva.
+2. Cierra Claude Code por completo y vuelve a abrirlo en la carpeta del proyecto.
+3. Cuando pregunte si confías en el servidor MCP **gobierno**, acepta.
+4. Prueba: "usa el MCP gobierno y muéstrame las notas del equipo".
+
+El MCP publicado muestra las notas de la última versión subida a GitHub. Para escribir notas, usa Obsidian o Claude Code y luego "guarda y sube mis notas".
+
+---
+
+## Parte 7. Conectores opcionales en Claude
 
 - **ElevenLabs** (si hacemos demo por voz): claude.ai → Settings → Connectors → ElevenLabs → Connect.
 - **Firecrawl** para investigar páginas desde el chat: no es necesario, porque el proyecto ya lo usa por código.

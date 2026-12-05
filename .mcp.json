@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "gobierno": {
+      "type": "http",
+      "url": "https://hack-infra-futuro-gamma.vercel.app/api/mcp",
+      "headers": { "Authorization": "Bearer ${MCP_TOKEN}" }
+    }
+  }
+}

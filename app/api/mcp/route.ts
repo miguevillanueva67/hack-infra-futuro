@@ -1,6 +1,7 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { getFirecrawl } from "@/lib/firecrawl";
+import { leerNota, listarNotas } from "@/lib/notas";
 
 // Servidor MCP del equipo. Cualquier agente (Claude, ElevenLabs, etc.)
 // se conecta a https://<tu-app>.vercel.app/api/mcp y puede usar estas herramientas.
@@ -70,8 +71,26 @@ const handler = createMcpHandler(
         return { content: [{ type: "text", text: "Pendiente de implementar." }] };
       },
     );
+
+    // Herramienta 4: leer las notas del equipo (bóveda de Obsidian)
+    server.registerTool(
+      "leer_notas",
+      {
+        title: "Leer notas del equipo",
+        description:
+          "Lee las notas compartidas del equipo (idea, decisiones, avances, pitch). Sin 'nota' devuelve la lista de notas.",
+        inputSchema: z.object({
+          nota: z.string().optional().describe("Nombre de la nota, por ejemplo 'Avances'"),
+        }),
+      },
+      async ({ nota }) => {
+        const contenido = nota ? await leerNota(nota) : null;
+        const texto = contenido ?? `Notas disponibles: ${(await listarNotas()).join(", ")}`;
+        return { content: [{ type: "text", text: texto }] };
+      },
+    );
   },
-  { serverInfo: { name: "gobierno-para-agentes", version: "0.1.0" } },
+  { serverInfo:{ name: "gobierno-para-agentes", version: "0.1.0" } },
 );
 
 // Contraseña simple: si MCP_TOKEN está definida en Vercel, el MCP solo responde
