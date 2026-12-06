@@ -2,7 +2,7 @@
 // NEXT_PUBLIC_ESCUDO_V2=1. Mismo formato de respuesta que la v1: { ok, data } o { ok:false, error }.
 
 import type { RespuestaApi } from "@/lib/escudo/contratos";
-import type { DatosPyme, PerfilVendedor, RespuestaVendedor, ResumenVentas } from "@/lib/escudo/contratos-v2";
+import type { DatosPyme, IdentidadEntrega, NivelRiesgo, PerfilVendedor, RespuestaVendedor, ResumenVentas, Verificacion } from "@/lib/escudo/contratos-v2";
 import { ErrorCliente } from "./tipos";
 
 async function pedir<T>(ruta: string, cuerpo?: unknown): Promise<T> {
@@ -39,4 +39,12 @@ export const escudoV2 = {
   verificar: (codigo: string, k: string) => pedir<{ perfil: PerfilVendedor }>(`${base}/pyme/verificar`, { codigo, k }),
   ventas: (codigo: string, k: string) => pedir<ResumenVentas>(`${base}/ventas?${q(codigo, k)}`),
   urlCsv: (codigo: string, k: string) => `${base}/ventas/csv?${q(codigo, k)}`,
+  // Antifraude
+  seguridad: (codigo: string, k: string) =>
+    pedir<{ frase: string; riesgo: NivelRiesgo; identidad?: IdentidadEntrega }>(`${base}/seguridad?${q(codigo, k)}`),
+  noEsLaPersona: (codigo: string, k: string) => pedir<{ registrado: boolean }>(`${base}/entrega/no-es`, { codigo, k }),
+  verificarLink: (texto: string, frase?: string) =>
+    pedir<Verificacion & { fraseCoincide?: boolean }>(
+      `${base}/verificar?texto=${encodeURIComponent(texto)}${frase ? `&frase=${encodeURIComponent(frase)}` : ""}`,
+    ),
 };

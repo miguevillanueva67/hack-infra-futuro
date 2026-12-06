@@ -179,6 +179,8 @@ export const CODIGOS_ERROR = {
   YA_ES_PYME: 409,
   VERIFICACION_PENDIENTE: 409, // falta un paso previo del Modo Pyme
   V2_APAGADA: 404, // la versión 2 no está activa
+  RIESGO_ALTO: 409, // v2 antifraude: operación con señales de fraude
+  DEMASIADOS_INTENTOS: 429, // v2 antifraude: muchos QR equivocados
 } as const;
 
 export type CodigoError = keyof typeof CODIGOS_ERROR;

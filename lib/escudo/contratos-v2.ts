@@ -133,3 +133,44 @@ export const PAGINAS_V2 = {
   ventas: (codigo: string, k: string) => `/escudo/ventas?codigo=${encodeURIComponent(codigo)}&k=${encodeURIComponent(k)}`,
   plataforma: "/escudo/plataforma",
 } as const;
+
+// ---------- Antifraude (fase 2, parte 9) ----------
+
+/** Señales que guarda el antifraude (en .data/antifraude.json, aparte de las órdenes). */
+export type TipoEvento = "CLAVE_INVALIDA" | "QR_INVALIDO" | "PAGADOR_DISTINTO" | "NO_ES_LA_PERSONA" | "RIESGO_ALTO";
+
+export interface EventoFraude {
+  tipo: TipoEvento;
+  codigo: string;
+  /** RUT normalizados involucrados (comprador y/o vendedor). */
+  ruts: string[];
+  en: string;
+}
+
+export type NivelRiesgo = "BAJO" | "MEDIO" | "ALTO";
+
+export interface ResultadoRiesgo {
+  nivel: NivelRiesgo;
+  puntos: number;
+  motivos: string[];
+}
+
+/** Lo que muestra el verificador público de links (sin claves ni datos completos). */
+export interface Verificacion {
+  existe: boolean;
+  codigo?: string;
+  titulo?: string;
+  montoClp?: number;
+  estado?: string;
+  pagoRetenido?: boolean;
+  compradorRut?: string; // enmascarado
+  vendedorRut?: string; // enmascarado
+  frase?: string;
+}
+
+/** Lo que ve el comprador antes de mostrar el QR (contra la triangulación). */
+export interface IdentidadEntrega {
+  vendedorNombre: string; // "Vicente V."
+  vendedorRutFinal: string; // "432-7"
+  frase: string;
+}

@@ -24,6 +24,8 @@ const MENSAJES: Record<CodigoError | "RED", string> = {
   YA_ES_PYME: "Ya estás en Modo Pyme.",
   VERIFICACION_PENDIENTE: "Te falta un paso anterior del Modo Pyme.",
   V2_APAGADA: "Esta función no está activa.",
+  RIESGO_ALTO: "Detectamos señales de posible fraude en esta operación y la frenamos para protegerte. Si es un error, contáctanos.",
+  DEMASIADOS_INTENTOS: "Hubo demasiados códigos equivocados. Por seguridad, espera 15 minutos y pide al comprador un QR nuevo.",
 };
 
 export function mensajeDeError(e: unknown): { codigo: string; texto: string } {

@@ -2,7 +2,7 @@
 
 import { timingSafeEqual } from "node:crypto";
 import { z } from "zod";
-import { ErrorEscudo, type Orden } from "../contratos";
+import { ErrorEscudo, type Orden, type RolEnOrden } from "../contratos";
 import { crearRepositorioArchivo } from "../ordenes/repositorio";
 import { servicioOrdenes } from "../ordenes/servicio";
 import type { PerfilVendedor } from "../contratos-v2";
@@ -23,6 +23,29 @@ export async function vendedorDelLink(codigo: string | null, k: string | null): 
   const { orden, rol } = await servicioOrdenes.obtener(codigo, k);
   if (rol !== "vendedor") throw new ErrorEscudo("CLAVE_INVALIDA", "Esta sección es solo para el vendedor.");
   return orden.vendedorRut;
+}
+
+/** La orden completa (con datos internos) de un link válido, y el rol de quien la abre. */
+export async function ordenDelLink(codigo: string | null, k: string | null): Promise<{ orden: Orden; rol: RolEnOrden }> {
+  if (!codigo || !k) throw new ErrorEscudo("CLAVE_INVALIDA", "Falta el código o la clave del link.");
+  const { rol } = await servicioOrdenes.obtener(codigo, k);
+  const orden = crearRepositorioArchivo().obtener(codigo);
+  if (!orden) throw new ErrorEscudo("NO_EXISTE", "La orden no existe.");
+  return { orden, rol };
+}
+
+/** Límite simple de consultas por IP (en memoria) para las rutas públicas. */
+const consultasPorIp = new Map<string, number[]>();
+export function limitarPorIp(req: Request, maximoPorMinuto = 30): void {
+  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
+  const ahora = Date.now();
+  if (consultasPorIp.size > 10_000) consultasPorIp.clear();
+  const recientes = (consultasPorIp.get(ip) ?? []).filter((t) => ahora - t < 60_000);
+  if (recientes.length >= maximoPorMinuto) {
+    throw new ErrorEscudo("DEMASIADOS_INTENTOS", "Demasiadas consultas seguidas. Espera un minuto.");
+  }
+  recientes.push(ahora);
+  consultasPorIp.set(ip, recientes);
 }
 
 /** Todas las órdenes guardadas (para el uso del mes, "Mis ventas" e informes). */

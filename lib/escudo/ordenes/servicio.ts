@@ -20,7 +20,7 @@ import { nombreBanco } from "./bancos";
 import { obtenerProveedorPagos } from "../pagos";
 import { crearRepositorioArchivo, type RepositorioOrdenes } from "./repositorio";
 import { v2Activa } from "../v2/interruptor";
-import { servicioPymeApp } from "../v2/app";
+import { servicioAntifraudeApp, servicioPymeApp } from "../v2/app";
 
 // ---------- Utilidades ----------
 
@@ -104,6 +104,17 @@ export interface OpcionesServicio {
    * Debe ser sincrónica y lanzar ErrorEscudo si el vendedor no puede vender.
    */
   revisarVendedor?: (orden: Orden, ordenes: Orden[]) => void;
+  /** Versión 2 (antifraude): señales e intentos. Si no viene, todo funciona igual que en la versión 1. */
+  antifraude?: GanchosAntifraude;
+}
+
+/** Enganches del antifraude v2 (lib/escudo/v2/antifraude.ts). Todos sincrónicos. */
+export interface GanchosAntifraude {
+  claveInvalida(codigo: string): void;
+  pagadorDistinto(orden: Orden): void;
+  exigirSinBloqueo(codigo: string): void;
+  falloQr(orden: Orden): void;
+  revisarRiesgo(orden: Orden, ordenes: Orden[]): void;
 }
 
 export function crearServicioOrdenes(
@@ -133,6 +144,7 @@ export function crearServicioOrdenes(
   function rolDe(orden: Orden, clave: string): RolEnOrden {
     if (hashCalza(clave, orden.claveCompradorHash)) return "comprador";
     if (hashCalza(clave, orden.claveVendedorHash)) return "vendedor";
+    opciones.antifraude?.claveInvalida(orden.codigo);
     throw new ErrorEscudo("CLAVE_INVALIDA", "El link no corresponde a esta orden.");
   }
 
@@ -297,8 +309,10 @@ export function crearServicioOrdenes(
       // Desde aquí, sincrónico: revisar el límite y aceptar sin que otra petición se meta en medio.
       tomarCandado(codigo);
       try {
-        if (opciones.revisarVendedor) opciones.revisarVendedor(orden, repo.listar());
+        const ordenes = repo.listar();
+        if (opciones.revisarVendedor) opciones.revisarVendedor(orden, ordenes);
         else revisarLimiteC2C(orden);
+        opciones.antifraude?.revisarRiesgo(orden, ordenes);
         orden = repo.transicionar(codigo, "CREATED", "SELLER_ACCEPTED", {
           cuentaVendedor: cuenta,
           vendedorEmail: String(e.vendedorEmail ?? "").trim(),
@@ -329,6 +343,7 @@ export function crearServicioOrdenes(
       // Primero el pagador, con cualquier estado: el proveedor rechaza el pago de otro RUT,
       // pero la pantalla igual tiene que mostrar el aviso de cuenta mula.
       if (cobro.pagadorRut && normalizarRut(cobro.pagadorRut) !== orden.compradorRut) {
+        opciones.antifraude?.pagadorDistinto(orden);
         throw new ErrorEscudo(
           "PAGADOR_DISTINTO",
           "El pago vino de un RUT distinto al del comprador (posible cuenta mula). La orden no avanza.",
@@ -365,7 +380,9 @@ export function crearServicioOrdenes(
       tomarCandado(codigo);
       try {
         if (orden.estado === "FUNDED_ESCROW") {
+          opciones.antifraude?.exigirSinBloqueo(codigo);
           if (!hashCalza(normalizarToken(String(token ?? "")), orden.qrTokenHash)) {
+            opciones.antifraude?.falloQr(orden);
             throw new ErrorEscudo("QR_INVALIDO", "El código QR no corresponde a esta orden.");
           }
           if (!orden.qrExpiraEn || ahora().getTime() > new Date(orden.qrExpiraEn).getTime()) {
@@ -447,7 +464,9 @@ function crearServicioDeLaApp(): ServicioOrdenes {
   const revisarVendedor = v2Activa()
     ? (orden: Orden, ordenes: Orden[]) => servicioPymeApp().revisarVenta(orden, ordenes)
     : undefined;
-  return crearServicioOrdenes(proveedor, crearRepositorioArchivo(), { urlBase: URL_BASE, revisarVendedor });
+  // Versión 2: antifraude (señales, intentos de QR y puntaje de riesgo al aceptar).
+  const antifraude = v2Activa() ? servicioAntifraudeApp() : undefined;
+  return crearServicioOrdenes(proveedor, crearRepositorioArchivo(), { urlBase: URL_BASE, revisarVendedor, antifraude });
 }
 
 export const servicioOrdenes: ServicioOrdenes = (global.__escudoServicio ??= crearServicioDeLaApp());

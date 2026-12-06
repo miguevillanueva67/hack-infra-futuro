@@ -15,6 +15,7 @@ import { Pasos } from "./Pasos";
 import { ResumenOrden } from "./ResumenOrden";
 import { Aviso, Boton, Campo, Cargando, Fila, Tarjeta, Titulo, claseEntrada } from "./ui";
 import { BotonPasarAPyme, EnlaceMisVentas, PanelVendedorV2, necesitaDeclaracion, useVendedorV2 } from "./v2/PanelVendedorV2";
+import { PanelSeguridad, useSeguridadV2 } from "./v2/SeguridadOrden";
 
 const TIPOS: { valor: TipoCuenta; nombre: string }[] = [
   { valor: 2, nombre: "CuentaRUT / Vista" },
@@ -188,6 +189,7 @@ export function VistaVendedor({ codigo, k }: { codigo: string; k: string }) {
   const [liberando, setLiberando] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: "error" | "alerta" | "ok"; titulo?: string; texto: string } | null>(null);
   const [comprobante, setComprobante] = useState<Comprobante | null>(null);
+  const seguridad = useSeguridadV2(codigo, k, orden?.estado); // v2: null con el interruptor apagado
 
   if (!k) return <Aviso tipo="error" titulo="Falta la clave del link">Abre el link completo que te mandó el comprador.</Aviso>;
   if (error && !orden) return <Aviso tipo="error">{error}</Aviso>;
@@ -261,6 +263,7 @@ export function VistaVendedor({ codigo, k }: { codigo: string; k: string }) {
     <>
       <Pasos estado={e} />
       <ResumenOrden orden={orden} detalle={e === "CREATED"} />
+      {e !== "PAID_OUT" && <PanelSeguridad seguridad={seguridad} rol="vendedor" />}
 
       {e === "CREATED" && <FormularioAceptar codigo={codigo} k={k} vendedorRut={orden.vendedorRut} alTerminar={setOrden} />}
 

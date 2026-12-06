@@ -4,7 +4,7 @@
 // La clave queda solo en la memoria de esta pestaña y viaja en el encabezado x-clave-plataforma.
 
 import { useState } from "react";
-import type { FilaInformeAnual, FilaUsuario } from "@/lib/escudo/contratos-v2";
+import type { EventoFraude, FilaInformeAnual, FilaUsuario } from "@/lib/escudo/contratos-v2";
 import type { RespuestaApi } from "@/lib/escudo/contratos";
 import { formatoClp } from "@/lib/escudo/cliente/mensajes";
 import { formatearRut } from "@/lib/escudo/rut";
@@ -12,6 +12,13 @@ import { Aviso, Boton, Campo, Fila, Tarjeta, Titulo, claseEntrada } from "../ui"
 
 const base = "/api/escudo/v2/plataforma";
 const NIVELES = { C2C_OCASIONAL: "Ocasional", PYME: "Pyme" } as const;
+const TIPOS_ALERTA: Record<string, string> = {
+  QR_INVALIDO: "QR equivocado",
+  PAGADOR_DISTINTO: "Pago de otro RUT (cuenta mula)",
+  NO_ES_LA_PERSONA: "No era el vendedor (triangulación)",
+  RIESGO_ALTO: "Venta frenada por riesgo alto",
+  CLAVE_INVALIDA: "Clave equivocada",
+};
 
 interface Datos {
   anio: number;
@@ -19,6 +26,7 @@ interface Datos {
   semestre: string;
   nomina: { rut: string; dv: string }[];
   usuarios: FilaUsuario[];
+  alertas: { resumen: Record<string, number>; eventos: EventoFraude[] };
 }
 
 async function pedir<T>(ruta: string, clave: string): Promise<T> {
@@ -40,12 +48,13 @@ export function PanelPlataforma() {
     setError(null);
     const anio = new Date().getFullYear();
     try {
-      const [a, n, u] = await Promise.all([
+      const [a, n, u, al] = await Promise.all([
         pedir<{ anio: number; filas: FilaInformeAnual[] }>(`${base}/informe-anual?anio=${anio}`, clave),
         pedir<{ semestre: string; filas: { rut: string; dv: string }[] }>(`${base}/nomina`, clave),
         pedir<{ filas: FilaUsuario[] }>(`${base}/usuarios`, clave),
+        pedir<{ resumen: Record<string, number>; eventos: EventoFraude[] }>(`${base}/alertas`, clave),
       ]);
-      setDatos({ anio: a.anio, informe: a.filas, semestre: n.semestre, nomina: n.filas, usuarios: u.filas });
+      setDatos({ anio: a.anio, informe: a.filas, semestre: n.semestre, nomina: n.filas, usuarios: u.filas, alertas: al });
     } catch (err) {
       setDatos(null);
       setError(err instanceof Error && err.message === "CLAVE_INVALIDA" ? "Acceso solo para la plataforma." : "No pudimos cargar los informes.");
@@ -84,6 +93,22 @@ export function PanelPlataforma() {
 
   return (
     <div className="space-y-4">
+      <Tarjeta className="space-y-2">
+        <Titulo sub="Señales que guardó el antifraude: links, QR, cuentas mula, triangulación y ventas frenadas.">Alertas de fraude</Titulo>
+        {datos.alertas.eventos.length === 0 && <p className="text-slate-600">Sin alertas.</p>}
+        {Object.entries(datos.alertas.resumen).map(([tipo, n]) => (
+          <Fila key={tipo} etiqueta={TIPOS_ALERTA[tipo] ?? tipo} valor={n} />
+        ))}
+        <ul className="divide-y divide-slate-100 text-sm">
+          {datos.alertas.eventos.slice(0, 15).map((e, i) => (
+            <li key={i} className="py-1.5 text-slate-700">
+              <b>{TIPOS_ALERTA[e.tipo] ?? e.tipo}</b> · {e.codigo} · {e.ruts.map((r) => formatearRut(r)).join(" → ")} ·{" "}
+              {new Date(e.en).toLocaleString("es-CL", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })}
+            </li>
+          ))}
+        </ul>
+      </Tarjeta>
+
       <Aviso tipo="info" titulo="Informe para el SII según el art. 68 del Código Tributario (formato de demo)">
         No se envía nada al SII: son los archivos que la plataforma debe preparar.
       </Aviso>
