@@ -18,8 +18,11 @@ export const viewport: Viewport = {
 export default function EscudoLayout({ children }: LayoutProps<"/escudo">) {
   return (
     <div className="relative flex min-h-full flex-1 justify-center bg-slate-50 text-slate-900">
-      {/* Barra de color arriba (como una app): identidad sin tapar el contenido. */}
-      <div aria-hidden className="absolute inset-x-0 top-0 h-[76px] rounded-b-[28px] bg-gradient-to-br from-indigo-600 to-violet-600 shadow-lg shadow-indigo-900/10" />
+      {/* Fondo de marca (igual que la portada): barra de color con brillos suaves. */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[84px] overflow-hidden rounded-b-[28px] bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-600 shadow-lg shadow-indigo-900/15">
+        <div className="absolute -right-10 -top-16 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+        <div className="absolute -left-10 top-6 h-32 w-32 rounded-full bg-fuchsia-400/20 blur-2xl" />
+      </div>
       <Contenedor>
         <header className="mb-8 flex items-center justify-between">
           <Link href="/inicio" className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white">

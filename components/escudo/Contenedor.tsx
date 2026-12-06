@@ -1,13 +1,13 @@
-"use client";
-
-// Ancho del contenido de /escudo: angosto (celular) para el flujo de pago; ancho para el copiloto y "Mis ventas".
-import { usePathname } from "next/navigation";
+// Ancho del contenido de /escudo: angosto (celular) para el flujo de pago; ancho cuando la página
+// incluye la marca <MarcaAncha /> (copiloto y "Mis ventas"). Solo con estilos: no lee la ruta.
 import type { ReactNode } from "react";
 
-const ANCHAS = ["/escudo/copiloto", "/escudo/ventas"];
+export function MarcaAncha() {
+  return <span data-ancho="amplio" hidden />;
+}
 
 export function Contenedor({ children }: { children: ReactNode }) {
-  const ruta = usePathname() ?? "";
-  const ancho = ANCHAS.some((r) => ruta.startsWith(r));
-  return <div className={`relative flex w-full flex-col px-4 pb-10 pt-5 ${ancho ? "max-w-5xl" : "max-w-[440px]"}`}>{children}</div>;
+  return (
+    <div className="relative flex w-full max-w-[460px] flex-col px-4 pb-10 pt-5 has-[[data-ancho=amplio]]:max-w-5xl md:pt-8">{children}</div>
+  );
 }

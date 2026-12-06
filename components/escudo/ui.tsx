@@ -14,7 +14,7 @@ export function Tarjeta({ children, className = "" }: { children: ReactNode; cla
 export function Titulo({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
   return (
     <div className="mb-4">
-      <h1 className="text-[26px] font-bold leading-tight tracking-tight text-slate-900">{children}</h1>
+      <h1 className="text-[28px] font-bold leading-tight tracking-tight text-slate-900">{children}</h1>
       {sub && <p className="mt-1.5 text-base leading-relaxed text-slate-600">{sub}</p>}
     </div>
   );
