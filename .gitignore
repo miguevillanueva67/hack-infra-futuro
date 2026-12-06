@@ -48,3 +48,6 @@ notas/.obsidian/
 
 # Datos locales del Escudo (órdenes y simulador de Payku)
 .data/
+
+# copia de seguridad que deja npm run demo:reiniciar
+.data.respaldo/
