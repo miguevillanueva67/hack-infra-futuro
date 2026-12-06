@@ -17,7 +17,7 @@ import {
 } from "../contratos";
 import { normalizarRut, rutEsValido } from "../rut";
 import { nombreBanco } from "./bancos";
-import { crearProveedorFalso } from "./proveedor-falso";
+import { obtenerProveedorPagos } from "../pagos";
 import { crearRepositorioArchivo, type RepositorioOrdenes } from "./repositorio";
 
 // ---------- Utilidades ----------
@@ -432,10 +432,8 @@ const URL_BASE = process.env.ESCUDO_URL_BASE || "http://localhost:3000";
 const global = globalThis as unknown as { __escudoServicio?: ServicioOrdenes };
 
 function crearServicioDeLaApp(): ServicioOrdenes {
-  // TODO integración: usar el proveedor del Rol 1.
-  // import { obtenerProveedorPagos } from "../pagos";
-  // const proveedor = obtenerProveedorPagos();
-  const proveedor = crearProveedorFalso(URL_BASE);
+  // Proveedor del Rol 1: simulador o Payku sandbox, según ESCUDO_PAYKU_MODO.
+  const proveedor = obtenerProveedorPagos();
   return crearServicioOrdenes(proveedor, crearRepositorioArchivo(), { urlBase: URL_BASE });
 }
 

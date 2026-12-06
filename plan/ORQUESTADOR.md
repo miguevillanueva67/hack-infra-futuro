@@ -24,7 +24,9 @@ Cada 30 a 45 minutos, pedirle a Claude en esta sesión: **"revisa las ramas del 
 
 Ramas: `escudo/pagos` (Rol 1, Miguel), `escudo/ordenes` (Rol 2, Renato), `escudo/pantallas` (Rol 3, José). El Rol 4 no tiene rama: está en `main`.
 
-## Fase 2 · Integrar (05:15–06:30)
+## Fase 2 · Integrar (05:15–06:30) · ✅ HECHA a las 02:30 (adelantada)
+Resultado: 1 → 2 → 3 unidos sin conflictos; proveedor real conectado en `servicio.ts` y en `/api/escudo/bancos`; portada enlazada a `/escudo`; arreglo al integrar: la pantalla del comprador recuerda su clave al volver del pago (`components/escudo/ClaveRecordada.tsx`). 58 pruebas en verde, build OK, flujo completo probado en el navegador.
+
 Orden: **1 → 2 → 3** (el Rol 4 ya está en `main`). Para cada rama:
 1. `git merge --no-ff origin/escudo/<rama>` en `main`.
 2. `npm install` (si cambió algo), `npm test`, `npm run build`. Si falla, arreglarlo o pedírselo al rol dueño de esos archivos.
