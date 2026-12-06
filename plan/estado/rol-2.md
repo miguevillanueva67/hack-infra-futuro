@@ -1,6 +1,6 @@
 # Estado · Rol 2 · Órdenes (el cerebro)
 
-**Rama:** `escudo/ordenes` · **Persona:** Renato (pipengo) · **Última actualización:** 2026-12-06 02:05
+**Rama:** `escudo/ordenes` · **Persona:** Renato (pipengo) · **Última actualización:** 2026-12-06 02:17
 
 **Situación:** LISTO PARA INTEGRAR
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA INTEGRAR · LISTO PARA DEMO -->
@@ -10,6 +10,8 @@
 - `lib/escudo/ordenes/servicio.ts`: `crearServicioOrdenes(proveedor, repo, { urlBase, ahora })` y `servicioOrdenes` (cumple `ServicioOrdenes`). Reglas: RUT, MISMO_RUT, montos, comisión, claves con hash SHA-256, CUENTA_NO_COINCIDE, cuenta ≤12 dígitos y banco en la lista, LIMITE_C2C (5 ventas o $1.000.000 al mes), payer_rut = comprador, PAGADOR_DISTINTO, QR de 8 caracteres (hash + 15 min), liberación con doble candado (memoria + archivo), PAYOUT_FAILED con reintento, expiración a las 48 h, cuenta enmascarada.
 - `lib/escudo/ordenes/proveedor-falso.ts` (cumple `ProveedorPagos`, idempotente) y `bancos.ts` (lista SBIF de respaldo).
 - `lib/escudo/ordenes/servicio.test.ts`: flujo feliz + 5 ataques + doble liberación en paralelo + falla y reintento de depósito + QR expirado/inválido + expiración + rechazar/cancelar.
+- 02:16 · **Arreglo pedido (ataque 1):** `sincronizarPago` revisa el pagador **antes** del estado, así que un cobro `"rechazado"` por otro RUT lanza PAGADOR_DISTINTO sin cambiar la orden; si después paga el comprador, avanza a FUNDED_ESCROW. El proveedor falso ahora rechaza igual que el simulador del Rol 1. Pruebas nuevas incluidas.
+- 02:16 · Códigos de banco se comparan rellenando a 4 dígitos ("012" = "0012"), para que funcione con el simulador y con Payku sandbox.
 - API completa según el contrato: `app/api/escudo/ordenes/**` y `app/api/escudo/bancos`. Validación con zod; respuestas `{ ok, data }` / `{ ok:false, error }` con el HTTP de `CODIGOS_ERROR`. Probada en vivo con `next start`.
 
 ## En curso
@@ -25,8 +27,8 @@
 - **Sugerencia de contrato (no urgente):** un código `DATOS_INVALIDOS` (400) para título o email mal escritos. Hoy uso el código más cercano (RUT_INVALIDO en crear, CUENTA_INVALIDA en aceptar) con un mensaje claro.
 
 ## Última prueba
-- `npm test`: 24 pruebas en verde (2026-12-06 02:01)
-- `npm run build`: sin errores ni avisos (2026-12-06 02:03)
+- `npm test`: 25 pruebas en verde (2026-12-06 02:16)
+- `npm run build`: sin errores ni avisos (2026-12-06 02:16)
 - `eslint` en mis archivos: sin errores
 
 ## Decisiones y Plan B usados

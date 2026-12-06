@@ -281,7 +281,8 @@ export function crearServicioOrdenes(
       } catch (err) {
         throw aErrorProveedor(err);
       }
-      if (!bancos.some((b) => b.codigo === cuenta.codigoBanco)) {
+      // Payku sandbox usa códigos de 4 dígitos ("0012") y el simulador de 3 ("012"): se comparan rellenando con ceros.
+      if (!bancos.some((b) => b.codigo.padStart(4, "0") === cuenta.codigoBanco.padStart(4, "0"))) {
         throw new ErrorEscudo("CUENTA_INVALIDA", "El banco no está en la lista de bancos.");
       }
 
@@ -316,14 +317,15 @@ export function crearServicioOrdenes(
       } catch (e) {
         throw aErrorProveedor(e);
       }
-      if (cobro.estado !== "pagado") return { orden: aPublica(exigirOrden(codigo)) };
-
+      // Primero el pagador, con cualquier estado: el proveedor rechaza el pago de otro RUT,
+      // pero la pantalla igual tiene que mostrar el aviso de cuenta mula.
       if (cobro.pagadorRut && normalizarRut(cobro.pagadorRut) !== orden.compradorRut) {
         throw new ErrorEscudo(
           "PAGADOR_DISTINTO",
           "El pago vino de un RUT distinto al del comprador (posible cuenta mula). La orden no avanza.",
         );
       }
+      if (cobro.estado !== "pagado") return { orden: aPublica(exigirOrden(codigo)) };
       try {
         const nueva = repo.transicionar(codigo, "PAYMENT_PENDING", "FUNDED_ESCROW", {}, "Pago retenido por el proveedor");
         return { orden: aPublica(nueva) };

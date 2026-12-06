@@ -137,6 +137,23 @@ describe("Los 5 ataques de la demo", () => {
     proveedor.pagar(repo.obtener(orden.codigo)!.pagoId!, OTRO);
     expect(await codigoDeError(servicio.sincronizarPago(orden.codigo))).toBe("PAGADOR_DISTINTO");
     expect(repo.obtener(orden.codigo)!.estado).toBe("PAYMENT_PENDING");
+    expect((await proveedor.consultarCobro(repo.obtener(orden.codigo)!.pagoId!)).estado).toBe("rechazado");
+
+    // Después paga el comprador correcto: la orden avanza.
+    proveedor.pagar(repo.obtener(orden.codigo)!.pagoId!, COMPRADOR);
+    expect((await servicio.sincronizarPago(orden.codigo)).orden.estado).toBe("FUNDED_ESCROW");
+  });
+
+  it("1b. PAGADOR_DISTINTO también si el proveedor informa el cobro como pagado por otro RUT", async () => {
+    const { orden, claveVendedor } = await crearOrden();
+    await servicio.aceptar(orden.codigo, claveVendedor, { vendedorEmail: "v@ejemplo.cl", cuenta: cuentaVendedor });
+    const pagoId = repo.obtener(orden.codigo)!.pagoId!;
+    const original = proveedor.consultarCobro;
+    proveedor.consultarCobro = async () => ({ estado: "pagado", pagadorRut: "111111111" });
+    expect(await codigoDeError(servicio.sincronizarPago(orden.codigo))).toBe("PAGADOR_DISTINTO");
+    proveedor.consultarCobro = original;
+    expect(repo.obtener(orden.codigo)!.estado).toBe("PAYMENT_PENDING");
+    expect(pagoId).toBeTruthy();
   });
 
   it("2. Cuenta a nombre de otro RUT → CUENTA_NO_COINCIDE", async () => {

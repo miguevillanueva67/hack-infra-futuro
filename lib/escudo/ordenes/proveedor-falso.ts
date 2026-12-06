@@ -52,8 +52,11 @@ export function crearProveedorFalso(urlBase = "http://localhost:3000"): Proveedo
     pagar(pagoId, pagadorRut) {
       const cobro = cobros.get(pagoId);
       if (!cobro) throw new ErrorEscudo("PROVEEDOR_FALLO", "El cobro no existe en el simulador.");
-      cobro.estado = "pagado";
-      cobro.pagadorRut = normalizarRut(pagadorRut);
+      const rut = normalizarRut(pagadorRut);
+      if (cobro.estado === "pagado") return;
+      // Como Payku con payer_rut: si paga otro RUT, el cobro queda rechazado (y se informa quién intentó).
+      cobro.estado = rut === cobro.pagadorEsperado ? "pagado" : "rechazado";
+      cobro.pagadorRut = rut;
     },
 
     async liberarRetencion(pagoIds) {
