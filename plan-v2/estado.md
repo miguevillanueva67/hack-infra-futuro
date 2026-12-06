@@ -3,7 +3,7 @@
 **Rama:** `v2/nivel-2` · **Carpeta:** `C:\hack-infra-futuro` · **Persona:** José (jjrv32)
 **Pull request:** #1 (en borrador) · **Última actualización:** 2026-12-06
 
-**Situación:** BLOQUEADO
+**Situación:** LISTO PARA REVISAR
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA REVISAR -->
 
 ## Partes
@@ -17,7 +17,7 @@
 - [x] Parte 7 · Prueba final y entrega
 
 ### Fase 2 · Mejoras de la auditoría (aprobadas 2026-12-06; nota 6,9 → meta ≈ 7,9)
-- [ ] Parte 8 · Payku sandbox real (preparada; **falta la prueba real**: esperando las claves de José o su aprobación del Plan B)
+- [x] Parte 8 · Payku sandbox real (probada 2026-12-06 en modo híbrido: cobro real, retención simulada)
 - [x] Parte 9 · Antifraude (link falso, triangulación, operaciones sospechosas)
 
 ## Hecho
@@ -33,10 +33,10 @@
 - Parte 8 (Plan B): modo híbrido `lib/escudo/pagos/hibrido.ts` (cobro real por Payku, retención y depósito simulados) con `ESCUDO_PAYKU_RETENCION=simulada|payku`, indicador "Cobro / Retención" en pantalla, ids del cobro, la liberación y el depósito en el historial, y pruebas (`hibrido.test.ts`). El cliente Payku sandbox ya existía (`payku.ts`, probado con fetch simulado).
 
 ## En curso
-- Parte 8 · esperando que José pegue las claves de Payku sandbox en `.env.local` (o que apruebe cerrar en modo simulado).
+- Nada. Parte 8 probada con Payku sandbox real (órdenes ESC-GNYPYP: pago y anulación con devolución; ESC-XE8TU3: pago, QR y depósito de $975).
 
 ## Bloqueos
-- Prueba real de Payku: faltan las claves del sandbox en `.env.local` (las pega José) y confirmar en el stand si la cuenta tiene escrow.
+- Solo falta confirmar en el stand de Payku si la cuenta tiene escrow (si sí: `ESCUDO_PAYKU_RETENCION=payku`). Payku sí entrega el RUT de quien paga.
 
 ## Última prueba
 - Fase 2, 2026-12-06 04:20 · 97 pruebas OK + 1 omitida; con la v2 apagada las rutas nuevas (verificar, seguridad, entrega, alertas) dan 404 y la pantalla del comprador es la de la v1.
