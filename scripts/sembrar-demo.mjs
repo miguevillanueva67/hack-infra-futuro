@@ -1,8 +1,18 @@
-// Siembra un vendedor FICTICIO ("Camila") con 4 ventas pagadas, para mostrar el Copiloto Pyme.
-// Uso: npm run demo:sembrar   (se puede repetir: no duplica). Solo escribe en .data/ (que no se sube a GitHub).
+// Siembra un vendedor FICTICIO ("Camila") con 2 ventas pagadas, para mostrar el Copiloto Pyme.
+// Uso: npm run demo:sembrar     (se puede repetir: no duplica). Solo escribe en .data/ (que no se sube a GitHub).
+//      npm run demo:reiniciar   (guarda una copia de .data/ en .data.respaldo/, la vacía y siembra de nuevo:
+//                                así todos los vendedores vuelven a tener sus 5 ventas ocasionales del mes).
+// Camila queda con 2 ventas pagadas ($418.000) y 3 ventas disponibles.
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+
+if (process.argv.includes("--reiniciar") && fs.existsSync(path.join(process.cwd(), ".data"))) {
+  const respaldo = path.join(process.cwd(), ".data.respaldo");
+  fs.rmSync(respaldo, { recursive: true, force: true }); // solo el respaldo anterior
+  fs.renameSync(path.join(process.cwd(), ".data"), respaldo);
+  console.log("Base de datos vaciada. Copia anterior guardada en .data.respaldo/");
+}
 
 const dir = path.join(process.cwd(), ".data");
 const hash = (t) => createHash("sha256").update(t, "utf8").digest("hex");
@@ -20,8 +30,6 @@ const hace = (dias) => new Date(hoy - dias * 86_400_000).toISOString();
 const ventas = [
   ["ESC-DEMO01", "Bici aro 29 usada", 238_000, 1],
   ["ESC-DEMO02", "Mesa de comedor de madera", 180_000, 2],
-  ["ESC-DEMO03", "Notebook usado", 196_000, 4],
-  ["ESC-DEMO04", "Silla gamer", 100_000, 5],
 ];
 
 const archivoOrdenes = path.join(dir, "escudo.json");

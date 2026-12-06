@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "demo:sembrar": "node scripts/sembrar-demo.mjs"
+    "demo:sembrar": "node scripts/sembrar-demo.mjs",
+    "demo:reiniciar": "node scripts/sembrar-demo.mjs --reiniciar"
   },
   "dependencies": {
     "@mendable/firecrawl-js": "^4.58.0",
