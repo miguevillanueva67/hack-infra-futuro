@@ -1,7 +1,7 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { getFirecrawl } from "@/lib/firecrawl";
-import { leerNota, listarNotas } from "@/lib/notas";
+import { agregarANota, leerNota, listarNotas } from "@/lib/notas";
 
 // Servidor MCP del equipo. Cualquier agente (Claude, ElevenLabs, etc.)
 // se conecta a https://<tu-app>.vercel.app/api/mcp y puede usar estas herramientas.
@@ -89,6 +89,31 @@ const handler = createMcpHandler(
         return { content: [{ type: "text", text: texto }] };
       },
     );
+
+    // Herramienta 5: agregar texto a una nota. Solo existe cuando el MCP corre en el
+    // computador del equipo (en Vercel no se pueden escribir archivos) y tiene clave.
+    if (!process.env.VERCEL && process.env.MCP_TOKEN) {
+      server.registerTool(
+        "escribir_nota",
+        {
+          title: "Agregar a una nota del equipo",
+          description:
+            "Agrega texto al final de una nota existente (por ejemplo 'Avances' o 'Ideas'). No borra ni reemplaza nada.",
+          inputSchema: z.object({
+            nota: z.string().describe("Nombre de una nota existente, por ejemplo 'Avances'"),
+            texto: z.string().min(1).max(5000).describe("Texto a agregar, en markdown"),
+            autor: z.string().min(1).max(40).describe("Nombre de quien escribe"),
+          }),
+        },
+        async ({ nota, texto, autor }) => {
+          const real = await agregarANota(nota, texto, autor);
+          const respuesta = real
+            ? `Agregado a la nota "${real}".`
+            : `No existe esa nota. Notas disponibles: ${(await listarNotas()).join(", ")}`;
+          return { content: [{ type: "text", text: respuesta }], isError: !real };
+        },
+      );
+    }
   },
   { serverInfo:{ name: "gobierno-para-agentes", version: "0.1.0" } },
 );

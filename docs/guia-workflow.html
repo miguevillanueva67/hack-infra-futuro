@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Guía del workflow del equipo</title>
+<style>
+@page{size:A4;margin:16mm}
+body{font:10.5pt/1.45 "Segoe UI",Arial,sans-serif;color:#1a1a1a;margin:0}
+h1{font-size:19pt;margin:0 0 2px}h2{font-size:13pt;border-bottom:2px solid #2457d6;padding-bottom:2px;margin:16px 0 8px;break-after:avoid}
+h3{font-size:11pt;margin:10px 0 4px;break-after:avoid}
+table{border-collapse:collapse;width:100%;break-inside:avoid}td,th{border:1px solid #ccc;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef2fb}
+code,pre{font-family:Consolas,monospace;font-size:9.5pt;background:#f3f3f3}pre{padding:7px 9px;white-space:pre-wrap;word-break:break-all;margin:5px 0}
+ol,ul{margin:4px 0;padding-left:20px}
+.flujo{display:flex;align-items:stretch;gap:6px;text-align:center}.caja{flex:1;border:1.5px solid #2457d6;border-radius:6px;padding:8px}.f{align-self:center;font-size:16pt;color:#2457d6}
+.aviso{border-left:4px solid #d68a00;background:#fff7e6;padding:7px 10px;margin:8px 0;break-inside:avoid}
+</style></head><body>
+<h1>Guía del workflow del equipo</h1>
+<div>Gobierno listo para agentes · Hack Infra Futuro 2026</div>
+
+<h2>1. Cómo funciona</h2>
+<div class="flujo">
+<div class="caja"><b>Tus compañeros</b><br>le piden algo a su Claude</div><div class="f">⇄</div>
+<div class="caja"><b>Túnel</b><br>dirección temporal en internet</div><div class="f">⇄</div>
+<div class="caja"><b>PC de Miguel</b><br>MCP + notas (Obsidian)</div>
+</div>
+<p>Un <b>MCP</b> es un enchufe que le da herramientas a un agente de IA. En el modo en vivo, lo que alguien anota llega al momento al computador de Miguel y los demás lo pueden leer.</p>
+<table><tr><th></th><th>En vivo (PC de Miguel)</th><th>Respaldo y demo (Vercel)</th></tr>
+<tr><td>Uso</td><td>Trabajar en equipo</td><td>Mostrar a los jueces</td></tr>
+<tr><td>Notas que muestra</td><td>Las del PC, al instante</td><td>Las últimas publicadas en GitHub</td></tr>
+<tr><td>Permite escribir</td><td>Sí, solo agregar</td><td>No</td></tr>
+<tr><td>Dirección</td><td>Cambia cada vez que se enciende</td><td>hack-infra-futuro-gamma.vercel.app/api/mcp</td></tr>
+<tr><td>Si se apaga el PC</td><td>Deja de funcionar</td><td>Sigue funcionando</td></tr></table>
+<div class="aviso">Los compañeros <b>no</b> ven las notas cambiar dentro de su propio Obsidian. Leen y escriben pidiéndoselo a su Claude.</div>
+
+<h2>2. Encender el modo en vivo (Miguel)</h2>
+<ol>
+<li>Enchufar el PC y evitar la suspensión: Configuración → Sistema → Energía → suspender: <b>Nunca</b>. No cerrar la tapa.</li>
+<li>Abrir la carpeta <code>Documentos\hack-infra-futuro</code> y hacer doble clic en <code>en-vivo.cmd</code>.</li>
+<li>Esperar cerca de un minuto. En la ventana aparece una dirección terminada en <code>trycloudflare.com</code>.</li>
+<li>Enviar al equipo, <b>por mensaje privado</b>: <code>DIRECCIÓN/api/mcp?clave=LA_CLAVE</code></li>
+<li>Dejar abiertas las dos ventanas. Para apagar, cerrar ambas.</li>
+</ol>
+<p>La clave está en el archivo <code>.env.local</code>, después de <code>MCP_TOKEN=</code>. Si ya hay una ventana encendida, no abrir otra.</p>
+
+<h2>3. Conectarse (compañeros)</h2>
+<h3>Opción A: app de Claude o claude.ai</h3>
+<ol><li>Settings → Connectors → Add custom connector.</li><li>Nombre: <code>envivo</code>. Dirección: la que mandó Miguel, completa.</li><li>Abrir un chat nuevo y escribir: «usa el MCP envivo y muéstrame las notas».</li></ol>
+<h3>Opción B: Claude Code</h3>
+<p>En PowerShell, cambiando la parte en mayúsculas, y luego reiniciar Claude Code:</p>
+<pre>claude mcp add --transport http envivo "DIRECCIÓN/api/mcp?clave=LA_CLAVE"</pre>
+<p>Si la dirección cambió, primero borrar la anterior con <code>claude mcp remove envivo</code> (en la opción A, eliminar el conector y crearlo de nuevo).</p>
+
+<h2>4. Qué pedirle a Claude</h2>
+<table><tr><th>Quiero</th><th>Escribir</th></tr>
+<tr><td>Ver el contexto</td><td>«Con envivo, lee Reto, Decisiones y Avances y resúmelos»</td></tr>
+<tr><td>Anotar un avance</td><td>«Con envivo, agrega a Avances: terminamos la búsqueda. Autor: mi nombre»</td></tr>
+<tr><td>Proponer una idea</td><td>«Con envivo, agrega a Ideas: … Autor: mi nombre»</td></tr>
+<tr><td>Investigar</td><td>«Con envivo, busca en sitios gob.cl requisitos de …»</td></tr></table>
+<p>Herramientas: <code>leer_notas</code>, <code>escribir_nota</code>, <code>buscar_web</code>, <code>leer_pagina</code> y <code>consultar_croma</code> (Croma todavía no está conectada).</p>
+
+<h2>5. Rutina del equipo</h2>
+<table><tr><th>Rol</th><th>Qué hace</th><th>Nota principal</th></tr>
+<tr><td>Constructor (PC anfitrión o quien programe)</td><td>Construye con Claude Code</td><td>Decisiones</td></tr>
+<tr><td>Probador</td><td>Prueba y reporta errores</td><td>Avances</td></tr>
+<tr><td>Negocio / pitch</td><td>Problema, usuario y guion</td><td>Reto, Pitch</td></tr></table>
+<ul>
+<li>Antes de empezar una tarea: leer las notas.</li>
+<li>Al terminar: agregar una línea en Avances.</li>
+<li>Cada 1 o 2 horas, Miguel le dice a Claude Code: «guarda y sube mis notas». Así queda copia en GitHub y Vercel se actualiza.</li>
+<li>Mientras el modo en vivo esté encendido, solo Miguel sube cambios en las notas.</li>
+<li>Para corregir o borrar algo, lo hace Miguel en Obsidian.</li>
+</ul>
+<p><b>Horario:</b> sábado 17:30–19:30 elegir problema y demo · 02:00 función lista · 08:00 publicada en Vercel · 08:00–10:30 pulir y grabar video de respaldo · ~10:30 entrega.</p>
+
+<h2>6. Si algo falla</h2>
+<table><tr><th>Problema</th><th>Solución</th></tr>
+<tr><td>«No autorizado» (401)</td><td>Revisar que la clave esté completa y sin espacios</td></tr>
+<tr><td>El conector no responde</td><td>Revisar que el PC esté encendido y pedir la dirección vigente</td></tr>
+<tr><td>La ventana muestra un error</td><td>Cerrar ambas ventanas, abrir <code>en-vivo.cmd</code> de nuevo y repartir la nueva dirección</td></tr>
+<tr><td>Más de 20 minutos sin arreglo</td><td>Usar Vercel (solo lectura) y GitHub; decirle a Claude «simplifica»</td></tr></table>
+
+<div class="aviso"><b>Seguridad:</b> la clave se envía solo en privado; nunca en grupos, notas ni GitHub. Quien la tenga puede leer y agregar notas y gastar créditos de Firecrawl. No anotar claves ni datos personales. Apagar el modo en vivo cuando no se use.</div>
+
+<h2>7. El día de la demo</h2>
+<ol><li>Publicar la versión final en Vercel («publica»).</li><li>Mostrar la demo desde Vercel, no desde el túnel.</li><li>Tener el video de respaldo abierto en otra pestaña.</li></ol>
+</body></html>
