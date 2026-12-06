@@ -19,6 +19,8 @@ import { normalizarRut, rutEsValido } from "../rut";
 import { nombreBanco } from "./bancos";
 import { obtenerProveedorPagos } from "../pagos";
 import { crearRepositorioArchivo, type RepositorioOrdenes } from "./repositorio";
+import { v2Activa } from "../v2/interruptor";
+import { servicioPymeApp } from "../v2/app";
 
 // ---------- Utilidades ----------
 
@@ -96,6 +98,12 @@ export interface OpcionesServicio {
   urlBase?: string;
   /** Reloj inyectable (para probar expiraciones). */
   ahora?: () => Date;
+  /**
+   * Versión 2 (Modo Pyme): revisión del vendedor al aceptar. Si viene, REEMPLAZA a la revisión
+   * del techo C2C de la versión 1; si no viene, todo funciona igual que en la versión 1.
+   * Debe ser sincrónica y lanzar ErrorEscudo si el vendedor no puede vender.
+   */
+  revisarVendedor?: (orden: Orden, ordenes: Orden[]) => void;
 }
 
 export function crearServicioOrdenes(
@@ -289,7 +297,8 @@ export function crearServicioOrdenes(
       // Desde aquí, sincrónico: revisar el límite y aceptar sin que otra petición se meta en medio.
       tomarCandado(codigo);
       try {
-        revisarLimiteC2C(orden);
+        if (opciones.revisarVendedor) opciones.revisarVendedor(orden, repo.listar());
+        else revisarLimiteC2C(orden);
         orden = repo.transicionar(codigo, "CREATED", "SELLER_ACCEPTED", {
           cuentaVendedor: cuenta,
           vendedorEmail: String(e.vendedorEmail ?? "").trim(),
@@ -434,7 +443,11 @@ const global = globalThis as unknown as { __escudoServicio?: ServicioOrdenes };
 function crearServicioDeLaApp(): ServicioOrdenes {
   // Proveedor del Rol 1: simulador o Payku sandbox, según ESCUDO_PAYKU_MODO.
   const proveedor = obtenerProveedorPagos();
-  return crearServicioOrdenes(proveedor, crearRepositorioArchivo(), { urlBase: URL_BASE });
+  // Versión 2: solo con NEXT_PUBLIC_ESCUDO_V2=1 se revisa la declaración y el Modo Pyme al aceptar.
+  const revisarVendedor = v2Activa()
+    ? (orden: Orden, ordenes: Orden[]) => servicioPymeApp().revisarVenta(orden, ordenes)
+    : undefined;
+  return crearServicioOrdenes(proveedor, crearRepositorioArchivo(), { urlBase: URL_BASE, revisarVendedor });
 }
 
 export const servicioOrdenes: ServicioOrdenes = (global.__escudoServicio ??= crearServicioDeLaApp());
