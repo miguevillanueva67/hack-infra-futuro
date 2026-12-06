@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import type { Comprobante, TipoCuenta } from "@/lib/escudo/contratos";
 import { escudo } from "@/lib/escudo/cliente";
+import { escudoV2 } from "@/lib/escudo/cliente/v2";
 import { codigoDeError, formatoClp, formatoFecha, mensajeDeError } from "@/lib/escudo/cliente/mensajes";
 import { useOrden } from "@/lib/escudo/cliente/useOrden";
 import { formatearRut, rutEsValido } from "@/lib/escudo/rut";
@@ -13,6 +14,7 @@ import { EscanerQr } from "./EscanerQr";
 import { Pasos } from "./Pasos";
 import { ResumenOrden } from "./ResumenOrden";
 import { Aviso, Boton, Campo, Cargando, Fila, Tarjeta, Titulo, claseEntrada } from "./ui";
+import { BotonPasarAPyme, PanelVendedorV2, necesitaDeclaracion, useVendedorV2 } from "./v2/PanelVendedorV2";
 
 const TIPOS: { valor: TipoCuenta; nombre: string }[] = [
   { valor: 2, nombre: "CuentaRUT / Vista" },
@@ -42,6 +44,9 @@ function FormularioAceptar({
   const [numero, setNumero] = useState("");
   const [accion, setAccion] = useState<string | null>(null);
   const [error, setError] = useState<{ codigo: string; texto: string } | null>(null);
+  const datosV2 = useVendedorV2(codigo, k); // v2: null con el interruptor apagado
+  const [declara, setDeclara] = useState(false);
+  const pideDeclaracion = necesitaDeclaracion(datosV2);
 
   useEffect(() => {
     escudo
@@ -51,7 +56,7 @@ function FormularioAceptar({
   }, []);
 
   const numeroOk = /^\d{1,12}$/.test(numero);
-  const listo = /\S+@\S+\.\S+/.test(email) && titular.trim() && rutEsValido(rut) && banco && numeroOk;
+  const listo = /\S+@\S+\.\S+/.test(email) && titular.trim() && rutEsValido(rut) && banco && numeroOk && (!pideDeclaracion || declara);
 
   async function aceptar(e: React.FormEvent) {
     e.preventDefault();
@@ -59,6 +64,7 @@ function FormularioAceptar({
     setAccion("aceptar");
     setError(null);
     try {
+      if (pideDeclaracion) await escudoV2.declarar(codigo, k); // v2: primero se guarda la declaración
       const r = await escudo.aceptar(codigo, k, {
         vendedorEmail: email.trim(),
         cuenta: { titular: titular.trim(), rut, codigoBanco: banco, tipo, numero },
@@ -134,12 +140,14 @@ function FormularioAceptar({
         >
           <input className={claseEntrada} inputMode="numeric" value={numero} placeholder="98765432" onChange={(e) => setNumero(e.target.value.replace(/\s/g, ""))} />
         </Campo>
+        <PanelVendedorV2 codigo={codigo} k={k} datos={datosV2} declara={declara} setDeclara={setDeclara} />
         {error && (
           <Aviso
             tipo={error.codigo === "LIMITE_C2C" ? "alerta" : "error"}
             titulo={error.codigo === "CUENTA_NO_COINCIDE" ? "Cuenta rechazada" : error.codigo === "LIMITE_C2C" ? "Pasa a Modo Pyme" : undefined}
           >
             {error.texto}
+            {error.codigo === "LIMITE_C2C" && <BotonPasarAPyme codigo={codigo} k={k} />}
           </Aviso>
         )}
         <Boton type="submit" disabled={!listo} cargando={accion === "aceptar"}>
