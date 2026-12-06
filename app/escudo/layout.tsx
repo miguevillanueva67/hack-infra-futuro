@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { usaClienteFalso } from "@/lib/escudo/cliente";
+import { LogoEscudo } from "@/components/escudo/Logo";
 
 export const metadata: Metadata = {
   title: "Escudo de Pago Protegido",
@@ -10,27 +11,36 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#4338ca",
+  themeColor: "#4f46e5",
 };
 
 export default function EscudoLayout({ children }: LayoutProps<"/escudo">) {
   return (
-    <div className="flex min-h-full flex-1 justify-center bg-slate-100 text-slate-900">
-      <div className="flex w-full max-w-[420px] flex-col px-4 pb-10 pt-5">
-        <header className="mb-5 flex items-center justify-between">
-          <Link href="/escudo" className="flex items-center gap-2 text-lg font-bold text-indigo-800">
-            <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-700 text-white">
-              🛡️
-            </span>
+    <div className="relative flex min-h-full flex-1 justify-center bg-slate-50 text-slate-900">
+      {/* Barra de color arriba (como una app): identidad sin tapar el contenido. */}
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[76px] rounded-b-[28px] bg-gradient-to-br from-indigo-600 to-violet-600 shadow-lg shadow-indigo-900/10" />
+      <div className="relative flex w-full max-w-[440px] flex-col px-4 pb-10 pt-5">
+        <header className="mb-8 flex items-center justify-between">
+          <Link href="/escudo" className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white">
+            <LogoEscudo />
             Escudo de Pago
           </Link>
-          {usaClienteFalso && (
-            <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">Modo prueba</span>
-          )}
+          <div className="flex items-center gap-2">
+            {usaClienteFalso && (
+              <span className="rounded-full bg-amber-300 px-2 py-0.5 text-xs font-semibold text-amber-950">Modo prueba</span>
+            )}
+            <Link
+              href="/escudo/verificar"
+              className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/25"
+            >
+              Verificar link
+            </Link>
+          </div>
         </header>
         <main className="flex flex-1 flex-col gap-4">{children}</main>
-        <footer className="mt-8 text-center text-xs text-slate-500">
-          Pagos procesados y retenidos por Payku. Nosotros no guardamos tu plata.
+        <footer className="mt-10 space-y-1 text-center text-xs text-slate-500">
+          <p>🔒 Pagos procesados y retenidos por Payku. Nosotros no guardamos tu plata.</p>
+          <p className="text-slate-400">Demo Hack Infra Futuro 2026 · plata simulada y datos ficticios</p>
         </footer>
       </div>
     </div>

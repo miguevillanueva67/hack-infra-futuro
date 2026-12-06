@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Gobierno listo para agentes",
-  description: "Hack Infra Futuro 2026",
+  title: "Escudo de Pago Protegido",
+  description: "Paga protegido en compraventas entre personas. Hack Infra Futuro 2026.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
