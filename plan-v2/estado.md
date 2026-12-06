@@ -3,7 +3,7 @@
 **Rama:** `v2/nivel-2` · **Carpeta:** `C:\hack-infra-futuro` · **Persona:** José (jjrv32)
 **Pull request:** #1 (en borrador) · **Última actualización:** 2026-12-06
 
-**Situación:** TRABAJANDO
+**Situación:** LISTO PARA REVISAR
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA REVISAR -->
 
 ## Partes
@@ -17,7 +17,7 @@
 - [x] Parte 7 · Prueba final y entrega
 
 ### Fase 2 · Mejoras de la auditoría (aprobadas 2026-12-06; nota 6,9 → meta ≈ 7,9)
-- [ ] Parte 8 · Payku sandbox real
+- [x] Parte 8 · Payku sandbox real (Plan B: preparada y en modo simulado; **falta la prueba real con claves**)
 - [x] Parte 9 · Antifraude (link falso, triangulación, operaciones sospechosas)
 
 ## Hecho
@@ -30,12 +30,13 @@
 - Parte 6: informes.ts (informe anual, nómina RUT;DV y usuarios, con pruebas), rutas /api/escudo/v2/plataforma/* y página /escudo/plataforma. La clave se escribe en la página y viaja en el encabezado x-clave-plataforma, no en la dirección web (para que no quede en registros).
 - Parte 7: prueba final pruebas/v2-modo-pyme.test.ts (Nivel 1 → techo → Pyme, Pyme no al día con anticipo de IVA, informes cuadran); navegador con la v2 encendida y apagada; con la v2 apagada /escudo/pyme, /escudo/ventas y /escudo/plataforma dan 404 (se corrigió: antes daban 200).
 - Parte 9: antifraude detrás del interruptor: riesgo.ts (puntaje bajo/medio/alto que solo cuenta compras pagadas, para que órdenes falsas no inflen señales), antifraude.ts (señales en .data/antifraude.json, bloqueo de QR tras 5 fallos en 15 min, RIESGO_ALTO al aceptar), frase de seguridad por orden, verificador público /escudo/verificar (no regala la frase, solo dice si coincide; límite por IP), aviso antiestafa al vendedor, confirmación de identidad antes del QR (contra triangulación; solo con plata retenida), botón de pago solo hacia Payku o el simulador, y Alertas de fraude en /escudo/plataforma. Diseño revisado por el arquitecto (7 ajustes aplicados).
+- Parte 8 (Plan B): modo híbrido `lib/escudo/pagos/hibrido.ts` (cobro real por Payku, retención y depósito simulados) con `ESCUDO_PAYKU_RETENCION=simulada|payku`, indicador "Cobro / Retención" en pantalla, ids del cobro, la liberación y el depósito en el historial, y pruebas (`hibrido.test.ts`). El cliente Payku sandbox ya existía (`payku.ts`, probado con fetch simulado).
 
 ## En curso
-- Parte 8 · Payku sandbox real. Listo sin claves: modo híbrido (`lib/escudo/pagos/hibrido.ts`, `ESCUDO_PAYKU_RETENCION`), indicador "Cobro / Retención" en pantalla, ids de Payku en el historial y pruebas. Falta: que José pegue `PAYKU_PUBLIC_TOKEN` y `PAYKU_PRIVATE_TOKEN` en `.env.local`, la prueba real (`sandbox.test.ts`), el pago de prueba en Payku y la venta completa con `ESCUDO_PAYKU_MODO=sandbox`.
+- LISTO PARA REVISAR · José revisa el pull request #1. Pendiente opcional: prueba real de Payku cuando haya claves (ver "Decisiones y Plan B usados").
 
 ## Bloqueos
-- Parte 8: faltan las claves del sandbox de Payku (las pega José en `.env.local`) y confirmar en el stand si la cuenta tiene escrow.
+- Prueba real de Payku: faltan las claves del sandbox en `.env.local` (las pega José) y confirmar en el stand si la cuenta tiene escrow.
 
 ## Última prueba
 - Fase 2, 2026-12-06 04:20 · 97 pruebas OK + 1 omitida; con la v2 apagada las rutas nuevas (verificar, seguridad, entrega, alertas) dan 404 y la pantalla del comprador es la de la v1.
@@ -52,4 +53,5 @@
 - Versión 1 con interruptor apagado: probada en la parte 7 (v1 igual, rutas v2 en 404)
 
 ## Decisiones y Plan B usados
--
+- 2026-12-06 · **Parte 8 con Plan B:** no hubo claves del sandbox de Payku durante el /goal, así que la parte 8 se marca con lo preparado y la demo sigue en modo simulado (decirlo con honestidad en el pitch). **Para hacer la prueba real cuando haya claves:** (1) José pega `PAYKU_PUBLIC_TOKEN` y `PAYKU_PRIVATE_TOKEN` en `.env.local`; (2) `$env:ESCUDO_PRUEBA_SANDBOX=1; npx vitest run lib/escudo/pagos/sandbox.test.ts`; (3) José paga el cobro de $1.000 en la página de Payku con los datos de prueba de `DOCS-PAYKU.md`; (4) `ESCUDO_PAYKU_MODO=sandbox` en `.env.local` y venta completa en el navegador; (5) si Payku confirma escrow, `ESCUDO_PAYKU_RETENCION=payku`.
+- 2026-12-06 · Parte 9: la clave de un link no se bloquea por intentos (tiene 192 bits y bloquearla dejaría que un tercero deje sin acceso al dueño); solo se cuenta en memoria. El verificador público no muestra la frase, solo dice si coincide.
