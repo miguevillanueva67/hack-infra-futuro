@@ -6,6 +6,7 @@
 import { useState } from "react";
 import type { Verificacion } from "@/lib/escudo/contratos-v2";
 import { escudoV2 } from "@/lib/escudo/cliente/v2";
+import { consejoVerificacion } from "@/lib/escudo/v2/consejos";
 import { formatoClp, mensajeDeError } from "@/lib/escudo/cliente/mensajes";
 import { Aviso, Boton, Campo, Fila, Tarjeta, Titulo, claseEntrada } from "../ui";
 
@@ -67,9 +68,15 @@ export function VerificarLink() {
 
       {r?.existe && !r.dominioAjeno && (
         <Tarjeta className="space-y-2">
-          <Aviso tipo={r.pagoRetenido ? "ok" : "alerta"} titulo={r.pagoRetenido ? "Link real: la plata está retenida" : "Link real, pero la plata NO está retenida"}>
-            {r.pagoRetenido ? "Puedes entregar y pedir el QR al comprador." : "No entregues nada todavía, aunque te muestren un comprobante."}
-          </Aviso>
+          {(() => {
+            // La frase se muestra aparte, abajo.
+            const c = consejoVerificacion({ ...r, fraseCoincide: undefined });
+            return (
+              <Aviso tipo={c.tono} titulo={c.titulo}>
+                {c.consejo}
+              </Aviso>
+            );
+          })()}
           {r.fraseCoincide === false && (
             <Aviso tipo="error" titulo="La frase no coincide">
               La frase que te dieron no es la de esta compra. Desconfía.

@@ -20,11 +20,21 @@ describe("verificador de links para agentes", () => {
     expect(resumirParaAgente({ existe: false, dominioAjeno: "evil.com" }).consejo).not.toContain("compra real");
   });
 
-  it("no existe, real con plata retenida y real sin plata", () => {
+  it("un consejo por etapa, que sirve al comprador y al vendedor", () => {
     expect(resumirParaAgente({ existe: false }).veredicto).toBe("NO_EXISTE");
-    expect(resumirParaAgente({ existe: true, pagoRetenido: true }).veredicto).toBe("REAL_PLATA_RETENIDA");
-    const sin = resumirParaAgente({ existe: true, pagoRetenido: false, fraseCoincide: false });
-    expect(sin.veredicto).toBe("REAL_SIN_PLATA_RETENIDA");
-    expect(sin.consejo).toContain("NO coincide");
+    const esperando = resumirParaAgente({ existe: true, fase: "ESPERANDO_PAGO" });
+    expect(esperando.veredicto).toBe("REAL_ESPERANDO_PAGO");
+    expect(esperando.consejo).toContain("Si eres el comprador");
+    expect(esperando.consejo).toContain("Si eres el vendedor");
+    expect(resumirParaAgente({ existe: true, fase: "PLATA_RETENIDA" }).veredicto).toBe("REAL_PLATA_RETENIDA");
+    // Venta terminada: ya no dice "no entregues", dice que no hay nada más que hacer.
+    const entregada = resumirParaAgente({ existe: true, fase: "ENTREGADA", pagoRetenido: false });
+    expect(entregada.veredicto).toBe("REAL_ENTREGADA");
+    expect(entregada.consejo).not.toContain("no entregues");
+    // Devolución en curso: aunque la plata siga retenida, NO se debe entregar.
+    const cerrada = resumirParaAgente({ existe: true, fase: "CERRADA", pagoRetenido: true, fraseCoincide: false });
+    expect(cerrada.veredicto).toBe("REAL_CERRADA");
+    expect(cerrada.consejo).toContain("No pagues ni entregues");
+    expect(cerrada.consejo).toContain("NO coincide");
   });
 });

@@ -5,7 +5,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { ErrorEscudo, type Orden } from "../contratos";
-import type { EventoFraude, IdentidadEntrega, ResultadoRiesgo, TipoEvento, Verificacion } from "../contratos-v2";
+import type { EventoFraude, FaseCompra, IdentidadEntrega, ResultadoRiesgo, TipoEvento, Verificacion } from "../contratos-v2";
 import { bloqueoQr, enmascararRut, evaluarRiesgo, fraseSeguridad, nombreCorto, UMBRALES } from "./riesgo";
 
 const MAX_EVENTOS = 500;
@@ -63,6 +63,18 @@ const ESTADOS: Record<string, string> = {
   CANCELLED: "Anulada",
   REFUND_PENDING: "Anulada: devolviendo la plata al comprador",
   REFUNDED: "Anulada: la plata volvió al comprador",
+};
+const FASES: Record<string, FaseCompra> = {
+  CREATED: "ESPERANDO_PAGO",
+  SELLER_ACCEPTED: "ESPERANDO_PAGO",
+  PAYMENT_PENDING: "ESPERANDO_PAGO",
+  FUNDED_ESCROW: "PLATA_RETENIDA",
+  QR_VERIFIED: "ENTREGADA",
+  ESCROW_RELEASED: "ENTREGADA",
+  PAYOUT_FAILED: "ENTREGADA",
+  PAID_OUT: "ENTREGADA",
+  // Devolución en curso: la plata sigue retenida, pero la compra está anulada y NO se debe entregar.
+  REFUND_PENDING: "CERRADA",
 };
 const RETENIDA = ["FUNDED_ESCROW", "QR_VERIFIED", "ESCROW_RELEASED", "PAYOUT_FAILED", "REFUND_PENDING"];
 
@@ -142,6 +154,7 @@ export function crearServicioAntifraude(repo: RepositorioAntifraude, opciones: {
         montoClp: orden.montoClp,
         estado: ESTADOS[orden.estado] ?? orden.estado,
         pagoRetenido: RETENIDA.includes(orden.estado),
+        fase: FASES[orden.estado] ?? "CERRADA",
         compradorRut: enmascararRut(orden.compradorRut),
         vendedorRut: enmascararRut(orden.vendedorRut),
       };

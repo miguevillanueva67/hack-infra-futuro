@@ -147,7 +147,19 @@ export function VistaComprador({ codigo, k }: { codigo: string; k: string }) {
       {(e === "SELLER_ACCEPTED" || e === "PAYMENT_PENDING") && (
         <>
           <Tarjeta className="space-y-3">
-            <Titulo sub={`Solo tu RUT (${formatearRut(orden.compradorRut)}) puede pagar este cobro.`}>El vendedor aceptó</Titulo>
+            {orden.creadaPor === "vendedor" ? (
+              <>
+                <Titulo sub="Revisa que el producto y el precio sean los que acordaron antes de pagar.">
+                  {seguridad?.identidad?.vendedorNombre ? `${seguridad.identidad.vendedorNombre} te propone esta venta` : "Te proponen esta venta"}
+                </Titulo>
+                <Aviso tipo="info" titulo={`¿Tu RUT es ${formatearRut(orden.compradorRut)}?`}>
+                  Solo ese RUT puede pagar este cobro. Si no es el tuyo, no pagues: pídele al vendedor un link nuevo. Tu plata queda retenida
+                  hasta que tengas el producto y muestres tu QR.
+                </Aviso>
+              </>
+            ) : (
+              <Titulo sub={`Solo tu RUT (${formatearRut(orden.compradorRut)}) puede pagar este cobro.`}>El vendedor aceptó</Titulo>
+            )}
             {orden.cuentaVendedorResumen && (
               <p className="text-sm text-slate-600">La plata irá a: {orden.cuentaVendedorResumen}</p>
             )}
@@ -163,7 +175,7 @@ export function VistaComprador({ codigo, k }: { codigo: string; k: string }) {
               Ya pagué
             </Boton>
             <button type="button" onClick={anular} className="w-full py-1 text-sm text-red-700 underline">
-              Anular compra
+              {orden.creadaPor === "vendedor" ? "No es lo acordado: anular" : "Anular compra"}
             </button>
           </Tarjeta>
           {verPagoFalso && (

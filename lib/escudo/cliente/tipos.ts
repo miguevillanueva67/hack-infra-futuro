@@ -11,6 +11,7 @@ import type {
   FechaIso,
   OrdenPublica,
   RespuestaCrearOrden,
+  RespuestaCrearVenta,
   RolEnOrden,
 } from "@/lib/escudo/contratos";
 
@@ -22,9 +23,20 @@ export interface DatosCrearOrden {
   vendedorRut: string;
 }
 
+/** El vendedor arma el link de venta (POST /api/escudo/ordenes/venta). */
+export interface DatosCrearVenta extends DatosCrearOrden {
+  vendedorEmail: string;
+  cuenta: CuentaBancaria;
+  /** Venta ocasional: acepta la declaración de "no necesito inicio de actividades". */
+  declara?: boolean;
+}
+
 export interface ClienteEscudo {
   readonly falso: boolean;
   crearOrden(e: DatosCrearOrden): Promise<RespuestaCrearOrden>;
+  crearVenta(e: DatosCrearVenta): Promise<RespuestaCrearVenta>;
+  /** El comprador abre el link del vendedor (?r=): canjea el código, una sola vez, por su clave. */
+  reclamar(codigo: string, r: string): Promise<{ orden: OrdenPublica; claveComprador: string }>;
   obtenerOrden(codigo: string, k: string): Promise<{ orden: OrdenPublica; rol: RolEnOrden }>;
   aceptar(codigo: string, k: string, e: { vendedorEmail: string; cuenta: CuentaBancaria }): Promise<{ orden: OrdenPublica }>;
   rechazar(codigo: string, k: string): Promise<{ orden: OrdenPublica }>;

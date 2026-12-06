@@ -36,8 +36,9 @@ export async function ordenDelLink(codigo: string | null, k: string | null): Pro
 
 /** Límite simple de consultas por IP (en memoria) para las rutas públicas. */
 const consultasPorIp = new Map<string, number[]>();
-export function limitarPorIp(req: Request, maximoPorMinuto = 30): void {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
+export function limitarPorIp(req: Request, maximoPorMinuto = 30, cubeta = "general"): void {
+  // Cada ruta puede tener su propio contador (cubeta): así el copiloto o el verificador no gastan el cupo de crear ventas.
+  const ip = `${cubeta}:${(req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local"}`;
   const ahora = Date.now();
   if (consultasPorIp.size > 10_000) consultasPorIp.clear();
   const recientes = (consultasPorIp.get(ip) ?? []).filter((t) => ahora - t < 60_000);

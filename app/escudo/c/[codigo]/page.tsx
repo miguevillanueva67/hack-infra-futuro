@@ -8,9 +8,10 @@ type Props = PageProps<"/escudo/c/[codigo]">;
 
 async function Contenido({ params, searchParams }: Props) {
   const { codigo } = await params;
-  const { k } = await searchParams;
+  const { k, r } = await searchParams;
   // Al volver del pago llega sin ?k=: ClaveRecordada la recupera de este navegador.
-  return <CompradorConClaveRecordada codigo={codigo} k={typeof k === "string" ? k : ""} />;
+  // ?r= es el link que manda el vendedor: un código de un solo uso que se canjea por la clave del comprador.
+  return <CompradorConClaveRecordada codigo={codigo} k={typeof k === "string" ? k : ""} r={typeof r === "string" ? r : ""} />;
 }
 
 export default function PaginaComprador(props: Props) {

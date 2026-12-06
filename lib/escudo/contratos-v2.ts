@@ -155,6 +155,13 @@ export interface ResultadoRiesgo {
   motivos: string[];
 }
 
+/**
+ * Etapa de la compra, para dar el consejo correcto a cualquiera de los dos:
+ * ESPERANDO_PAGO (aún no se paga) · PLATA_RETENIDA (pagada, falta la entrega) ·
+ * ENTREGADA (QR escaneado; la plata va o ya llegó al vendedor) · CERRADA (anulada, rechazada o vencida).
+ */
+export type FaseCompra = "ESPERANDO_PAGO" | "PLATA_RETENIDA" | "ENTREGADA" | "CERRADA";
+
 /** Lo que muestra el verificador público de links (sin claves ni datos completos). */
 export interface Verificacion {
   existe: boolean;
@@ -163,6 +170,7 @@ export interface Verificacion {
   montoClp?: number;
   estado?: string;
   pagoRetenido?: boolean;
+  fase?: FaseCompra;
   compradorRut?: string; // enmascarado
   vendedorRut?: string; // enmascarado
   frase?: string;

@@ -100,7 +100,7 @@ const handler = createMcpHandler(
         description:
           "Revisa si un link o código de compra protegida del Escudo de Pago (ESC-XXXXXX) es real, si es de nuestro sitio y si la plata está retenida. " +
           "Úsala cuando alguien reciba un link de pago, un comprobante o un 'ya te pagué' y quiera saber si puede entregar. " +
-          "Devuelve un veredicto (LINK_DE_OTRO_SITIO, NO_EXISTE, REAL_PLATA_RETENIDA, REAL_SIN_PLATA_RETENIDA) y un consejo para decirle a la persona.",
+          "Devuelve un veredicto (LINK_DE_OTRO_SITIO, NO_EXISTE, REAL_ESPERANDO_PAGO, REAL_PLATA_RETENIDA, REAL_ENTREGADA, REAL_CERRADA) y un consejo para decirle a la persona.",
         inputSchema: z.object({
           texto: z.string().min(1).max(2000).describe("El link o el código que mandaron, por ejemplo 'https://…/escudo/v/ESC-AB12CD' o 'ESC-AB12CD'"),
         }),

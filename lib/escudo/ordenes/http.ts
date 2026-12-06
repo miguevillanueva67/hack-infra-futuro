@@ -79,3 +79,10 @@ export const esquemaAceptar = esquemaClave.extend({
 });
 
 export const esquemaLiberar = esquemaClave.extend({ token: z.string().min(1, "falta el código del QR").max(40) });
+
+/** El vendedor arma el link de venta: datos de la venta, su correo, su cuenta y (opcional) la declaración de venta ocasional. */
+export const esquemaVenta = esquemaCrear.extend({
+  vendedorEmail: z.email("correo no válido"),
+  cuenta: esquemaCuenta,
+  declara: z.boolean().optional(),
+});

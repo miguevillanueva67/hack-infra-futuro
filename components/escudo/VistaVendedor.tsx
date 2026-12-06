@@ -285,6 +285,30 @@ export function VistaVendedor({ codigo, k }: { codigo: string; k: string }) {
               Alguien con otro RUT intentó pagar. Solo el comprador ({formatearRut(orden.compradorRut)}) puede hacerlo.
             </Aviso>
           )}
+          {orden.creadaPor === "vendedor" && (
+            <>
+              <p className="text-sm text-slate-600">
+                {orden.compradorAbrioLink
+                  ? "El comprador ya abrió su link."
+                  : "El comprador todavía no abre su link. No abras tú el link que le mandaste: es de un solo uso."}
+              </p>
+              <button
+                type="button"
+                className="w-full py-1 text-sm text-red-700 underline"
+                onClick={async () => {
+                  if (!window.confirm("¿Anular este link de venta? El comprador ya no podrá pagarlo.")) return;
+                  setAviso(null);
+                  try {
+                    setOrden((await escudo.cancelar(codigo, k)).orden);
+                  } catch (err) {
+                    setAviso({ tipo: "error", texto: mensajeDeError(err).texto });
+                  }
+                }}
+              >
+                Anular link (me equivoqué o no me pagó)
+              </button>
+            </>
+          )}
         </Tarjeta>
       )}
 

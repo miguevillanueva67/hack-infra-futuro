@@ -44,6 +44,7 @@ export function Inicio() {
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-slate-600">
+        <Link href="/escudo#vendo" className="font-medium text-indigo-700 underline-offset-4 hover:underline">Vendo algo: crear link de venta</Link>
         <Link href={urlMisVentas()} className="font-medium text-indigo-700 underline-offset-4 hover:underline">Ver mis ventas</Link>
         <Link href="/escudo/verificar" className="font-medium text-indigo-700 underline-offset-4 hover:underline">Verificar un link que me mandaron</Link>
         {cuenta && (

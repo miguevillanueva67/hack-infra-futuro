@@ -31,6 +31,8 @@ const orden = (codigo: string) => `${base}/ordenes/${encodeURIComponent(codigo)}
 export const clienteReal: ClienteEscudo = {
   falso: false,
   crearOrden: (e) => pedir(`${base}/ordenes`, { metodo: "POST", cuerpo: e }),
+  crearVenta: (e) => pedir(`${base}/ordenes/venta`, { metodo: "POST", cuerpo: e }),
+  reclamar: (codigo, r) => pedir(`${orden(codigo)}/reclamar`, { metodo: "POST", cuerpo: { r } }),
   obtenerOrden: (codigo, k) => pedir(`${orden(codigo)}?k=${encodeURIComponent(k)}`),
   aceptar: (codigo, k, e) => pedir(`${orden(codigo)}/aceptar`, { metodo: "POST", cuerpo: { k, ...e } }),
   rechazar: (codigo, k) => pedir(`${orden(codigo)}/rechazar`, { metodo: "POST", cuerpo: { k } }),

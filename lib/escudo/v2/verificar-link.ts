@@ -4,7 +4,10 @@
 import type { Verificacion } from "../contratos-v2";
 import { crearRepositorioArchivo } from "../ordenes/repositorio";
 import { servicioAntifraudeApp } from "./app";
+import { consejoVerificacion, type Veredicto } from "./consejos";
 import { codigoDesdeTexto, dominioAjeno } from "./riesgo";
+
+export type { Veredicto } from "./consejos";
 
 export type ResultadoVerificacion = Verificacion & { fraseCoincide?: boolean };
 
@@ -28,28 +31,8 @@ export function verificarTexto(texto: string, frase: string | undefined, hosts: 
   return servicioAntifraudeApp().verificar(orden, frase);
 }
 
-export type Veredicto = "LINK_DE_OTRO_SITIO" | "NO_EXISTE" | "REAL_PLATA_RETENIDA" | "REAL_SIN_PLATA_RETENIDA";
-
 /** Veredicto en una palabra y un consejo simple, para que un agente (bot, asistente de voz) lo diga tal cual. */
 export function resumirParaAgente(v: ResultadoVerificacion): { veredicto: Veredicto; consejo: string } {
-  if (v.dominioAjeno) {
-    return {
-      veredicto: "LINK_DE_OTRO_SITIO",
-      consejo: `Este link no es del Escudo de Pago: es del sitio ${v.dominioAjeno}. No lo abras, no pagues ni entregues nada.${
-        v.existe ? " El código sí es de una compra real: entra solo desde el link original del Escudo." : ""
-      }`,
-    };
-  }
-  if (!v.existe) {
-    return { veredicto: "NO_EXISTE", consejo: "No existe ninguna compra protegida con ese código. No pagues ni entregues nada: puede ser una estafa." };
-  }
-  const frase =
-    v.fraseCoincide === false ? " Ojo: la frase de seguridad NO coincide; desconfía." : v.fraseCoincide === true ? " La frase de seguridad coincide." : "";
-  if (v.pagoRetenido) {
-    return { veredicto: "REAL_PLATA_RETENIDA", consejo: `Link real y la plata está retenida. El vendedor puede entregar y pedir el QR al comprador.${frase}` };
-  }
-  return {
-    veredicto: "REAL_SIN_PLATA_RETENIDA",
-    consejo: `Link real, pero la plata NO está retenida. No entregues nada todavía, aunque te muestren un comprobante.${frase}`,
-  };
+  const { veredicto, consejo } = consejoVerificacion(v);
+  return { veredicto, consejo };
 }

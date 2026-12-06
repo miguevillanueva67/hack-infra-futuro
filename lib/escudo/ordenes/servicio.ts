@@ -73,6 +73,8 @@ export function aPublica(o: Orden): OrdenPublica {
     creadaEn: o.creadaEn,
     liberadaEn: o.liberadaEn,
     devueltaEn: o.devueltaEn,
+    creadaPor: o.creadaPor,
+    compradorAbrioLink: o.creadaPor === "vendedor" ? !o.reclamoHash : undefined,
     historial: o.historial,
   };
 }
@@ -107,6 +109,8 @@ export interface OpcionesServicio {
   revisarVendedor?: (orden: Orden, ordenes: Orden[]) => void;
   /** Versión 2 (antifraude): señales e intentos. Si no viene, todo funciona igual que en la versión 1. */
   antifraude?: GanchosAntifraude;
+  /** Versión 2: guarda la declaración de venta ocasional del vendedor (link de venta con `declara`). */
+  declararVentaOcasional?: (rut: string) => void;
 }
 
 /** Enganches del antifraude v2 (lib/escudo/v2/antifraude.ts). Todos sincrónicos. */
@@ -232,52 +236,141 @@ export function crearServicioOrdenes(
     };
   }
 
+  /** Arma una orden nueva (CREATED) con sus claves, sin guardarla. Revisa RUT y monto. */
+  function armarOrden(e: Parameters<ServicioOrdenes["crear"]>[0]): { orden: Orden; claveComprador: string; claveVendedor: string } {
+    const compradorRut = normalizarRut(String(e.compradorRut ?? ""));
+    const vendedorRut = normalizarRut(String(e.vendedorRut ?? ""));
+    if (!rutEsValido(compradorRut)) throw new ErrorEscudo("RUT_INVALIDO", "El RUT del comprador no es válido.");
+    if (!rutEsValido(vendedorRut)) throw new ErrorEscudo("RUT_INVALIDO", "El RUT del vendedor no es válido.");
+    if (compradorRut === vendedorRut) {
+      throw new ErrorEscudo("MISMO_RUT", "El comprador y el vendedor no pueden ser la misma persona.");
+    }
+    const monto = e.montoClp;
+    if (!Number.isInteger(monto) || monto < REGLAS.MONTO_MINIMO_CLP || monto > REGLAS.MONTO_MAXIMO_CLP) {
+      throw new ErrorEscudo(
+        "MONTO_INVALIDO",
+        `El monto debe ser un número entero entre $${REGLAS.MONTO_MINIMO_CLP.toLocaleString("es-CL")} y $${REGLAS.MONTO_MAXIMO_CLP.toLocaleString("es-CL")}.`,
+      );
+    }
+
+    const claveComprador = randomBytes(24).toString("base64url");
+    const claveVendedor = randomBytes(24).toString("base64url");
+    let codigo = `ESC-${textoAleatorio(6)}`;
+    while (repo.obtener(codigo)) codigo = `ESC-${textoAleatorio(6)}`;
+
+    const en = ahora().toISOString();
+    const orden: Orden = {
+      codigo,
+      titulo: String(e.titulo ?? "").trim().slice(0, 80),
+      montoClp: monto,
+      ...calcularMontos(monto),
+      compradorRut,
+      compradorEmail: String(e.compradorEmail ?? "").trim(),
+      vendedorRut,
+      estado: "CREATED",
+      claveCompradorHash: hash(claveComprador),
+      claveVendedorHash: hash(claveVendedor),
+      creadaEn: en,
+      actualizadaEn: en,
+      historial: [{ estado: "CREATED", en }],
+    };
+    return { orden, claveComprador, claveVendedor };
+  }
+
+  /** El banco tiene que estar en la lista del proveedor. */
+  async function exigirBanco(cuenta: CuentaBancaria): Promise<void> {
+    let bancos: { codigo: string }[];
+    try {
+      bancos = await proveedor.listarBancos();
+    } catch (err) {
+      throw aErrorProveedor(err);
+    }
+    // Payku sandbox usa códigos de 4 dígitos ("0012") y el simulador de 3 ("012"): se comparan rellenando con ceros.
+    if (!bancos.some((b) => b.codigo.padStart(4, "0") === cuenta.codigoBanco.padStart(4, "0"))) {
+      throw new ErrorEscudo("CUENTA_INVALIDA", "El banco no está en la lista de bancos.");
+    }
+  }
+
+  /** Límite del mes (o Modo Pyme) y riesgo. Sincrónico: no debe haber un await entre esto y guardar. */
+  function revisarAntesDeVender(orden: Orden): void {
+    const ordenes = repo.listar();
+    if (opciones.revisarVendedor) opciones.revisarVendedor(orden, ordenes);
+    else revisarLimiteC2C(orden);
+    opciones.antifraude?.revisarRiesgo(orden, ordenes);
+  }
+
   return {
     async crear(e) {
-      const compradorRut = normalizarRut(String(e.compradorRut ?? ""));
-      const vendedorRut = normalizarRut(String(e.vendedorRut ?? ""));
-      if (!rutEsValido(compradorRut)) throw new ErrorEscudo("RUT_INVALIDO", "El RUT del comprador no es válido.");
-      if (!rutEsValido(vendedorRut)) throw new ErrorEscudo("RUT_INVALIDO", "El RUT del vendedor no es válido.");
-      if (compradorRut === vendedorRut) {
-        throw new ErrorEscudo("MISMO_RUT", "El comprador y el vendedor no pueden ser la misma persona.");
-      }
-      const monto = e.montoClp;
-      if (!Number.isInteger(monto) || monto < REGLAS.MONTO_MINIMO_CLP || monto > REGLAS.MONTO_MAXIMO_CLP) {
-        throw new ErrorEscudo(
-          "MONTO_INVALIDO",
-          `El monto debe ser un número entero entre $${REGLAS.MONTO_MINIMO_CLP.toLocaleString("es-CL")} y $${REGLAS.MONTO_MAXIMO_CLP.toLocaleString("es-CL")}.`,
-        );
-      }
-
-      const claveComprador = randomBytes(24).toString("base64url");
-      const claveVendedor = randomBytes(24).toString("base64url");
-      let codigo = `ESC-${textoAleatorio(6)}`;
-      while (repo.obtener(codigo)) codigo = `ESC-${textoAleatorio(6)}`;
-
-      const en = ahora().toISOString();
-      const orden: Orden = {
-        codigo,
-        titulo: String(e.titulo ?? "").trim().slice(0, 80),
-        montoClp: monto,
-        ...calcularMontos(monto),
-        compradorRut,
-        compradorEmail: String(e.compradorEmail ?? "").trim(),
-        vendedorRut,
-        estado: "CREATED",
-        claveCompradorHash: hash(claveComprador),
-        claveVendedorHash: hash(claveVendedor),
-        creadaEn: en,
-        actualizadaEn: en,
-        historial: [{ estado: "CREATED", en }],
-      };
+      const { orden, claveComprador, claveVendedor } = armarOrden(e);
       repo.insertar(orden);
       return { orden: aPublica(orden), claveComprador, claveVendedor };
+    },
+
+    async crearComoVendedor(e) {
+      const armada = armarOrden(e);
+      const cuenta = validarCuenta(armada.orden, e.cuenta);
+      await exigirBanco(cuenta);
+      // Recién con la cuenta a su RUT y el banco válidos se guarda la declaración (si la marcó).
+      if (e.declara) opciones.declararVentaOcasional?.(armada.orden.vendedorRut);
+
+      // El vendedor NO recibe la clave del comprador: la clave guardada es de un valor que nadie conoce,
+      // y el comprador obtiene la suya al canjear el código de reclamo de su link (una sola vez).
+      const codigoReclamo = randomBytes(24).toString("base64url");
+
+      // Nace aceptada por el vendedor (él mismo la propone). Las revisiones son las mismas que en aceptar.
+      const en = armada.orden.creadaEn;
+      const orden: Orden = {
+        ...armada.orden,
+        estado: "SELLER_ACCEPTED",
+        creadaPor: "vendedor",
+        cuentaVendedor: cuenta,
+        vendedorEmail: String(e.vendedorEmail ?? "").trim(),
+        claveCompradorHash: hash(randomBytes(24).toString("base64url")),
+        reclamoHash: hash(codigoReclamo),
+        historial: [
+          { estado: "CREATED", en, nota: "El vendedor armó el link de venta" },
+          { estado: "SELLER_ACCEPTED", en },
+        ],
+      };
+      revisarAntesDeVender(orden);
+      repo.insertar(orden);
+
+      try {
+        const conCobro = await crearCobro(orden);
+        return { orden: aPublica(conCobro), codigoReclamo, claveVendedor: armada.claveVendedor };
+      } catch (err) {
+        // Sin cobro, el vendedor nunca recibió sus links: la orden se anula para que no quede colgando.
+        try {
+          repo.transicionar(orden.codigo, "SELLER_ACCEPTED", "CANCELLED", {}, "No se pudo crear el cobro");
+        } catch {
+          /* si ya cambió de estado, se deja como está */
+        }
+        throw err;
+      }
+    },
+
+    async reclamar(codigo, codigoReclamo) {
+      const orden = exigirOrden(codigo);
+      // Todo sincrónico: dos reclamos al mismo tiempo no pueden ganar los dos.
+      if (!orden.reclamoHash) {
+        throw new ErrorEscudo("CLAVE_INVALIDA", "Este link ya se abrió en otro equipo. Si no fuiste tú, no pagues y avísale al vendedor.");
+      }
+      if (!hashCalza(String(codigoReclamo ?? ""), orden.reclamoHash)) {
+        opciones.antifraude?.claveInvalida(codigo);
+        throw new ErrorEscudo("CLAVE_INVALIDA", "El link no corresponde a esta orden.");
+      }
+      const claveComprador = randomBytes(24).toString("base64url");
+      const actual = repo.actualizar(codigo, { claveCompradorHash: hash(claveComprador), reclamoHash: undefined });
+      return { orden: aPublica(actual), claveComprador };
     },
 
     async obtener(codigo, clave) {
       const orden = exigirOrden(codigo);
       const rol = rolDe(orden, clave);
-      return { orden: aPublica(revisarExpiracion(orden)), rol };
+      const publica = aPublica(revisarExpiracion(orden));
+      // El link de pago es solo para el comprador: así el vendedor no puede mandarlo por fuera del Escudo.
+      if (rol === "vendedor") delete publica.urlPago;
+      return { orden: publica, rol };
     },
 
     async aceptar(codigo, claveVendedor, e) {
@@ -299,24 +392,12 @@ export function crearServicioOrdenes(
       }
 
       const cuenta = validarCuenta(orden, e.cuenta);
-      let bancos: { codigo: string }[];
-      try {
-        bancos = await proveedor.listarBancos();
-      } catch (err) {
-        throw aErrorProveedor(err);
-      }
-      // Payku sandbox usa códigos de 4 dígitos ("0012") y el simulador de 3 ("012"): se comparan rellenando con ceros.
-      if (!bancos.some((b) => b.codigo.padStart(4, "0") === cuenta.codigoBanco.padStart(4, "0"))) {
-        throw new ErrorEscudo("CUENTA_INVALIDA", "El banco no está en la lista de bancos.");
-      }
+      await exigirBanco(cuenta);
 
       // Desde aquí, sincrónico: revisar el límite y aceptar sin que otra petición se meta en medio.
       tomarCandado(codigo);
       try {
-        const ordenes = repo.listar();
-        if (opciones.revisarVendedor) opciones.revisarVendedor(orden, ordenes);
-        else revisarLimiteC2C(orden);
-        opciones.antifraude?.revisarRiesgo(orden, ordenes);
+        revisarAntesDeVender(orden);
         orden = repo.transicionar(codigo, "CREATED", "SELLER_ACCEPTED", {
           cuentaVendedor: cuenta,
           vendedorEmail: String(e.vendedorEmail ?? "").trim(),
@@ -522,7 +603,7 @@ function aErrorProveedor(e: unknown): ErrorEscudo {
 const URL_BASE = process.env.ESCUDO_URL_BASE || "http://localhost:3000";
 
 // Se guarda en globalThis para que el modo desarrollo de Next.js (que recarga módulos) no la duplique.
-const global = globalThis as unknown as { __escudoServicio?: ServicioOrdenes };
+const global = globalThis as unknown as { __escudoServicio?: ServicioOrdenes; __escudoServicioVersion?: number };
 
 function crearServicioDeLaApp(): ServicioOrdenes {
   // Proveedor del Rol 1: simulador o Payku sandbox, según ESCUDO_PAYKU_MODO.
@@ -533,7 +614,15 @@ function crearServicioDeLaApp(): ServicioOrdenes {
     : undefined;
   // Versión 2: antifraude (señales, intentos de QR y puntaje de riesgo al aceptar).
   const antifraude = v2Activa() ? servicioAntifraudeApp() : undefined;
-  return crearServicioOrdenes(proveedor, crearRepositorioArchivo(), { urlBase: URL_BASE, revisarVendedor, antifraude });
+  const declararVentaOcasional = v2Activa() ? (rut: string) => void servicioPymeApp().registrarDeclaracion(rut) : undefined;
+  return crearServicioOrdenes(proveedor, crearRepositorioArchivo(), { urlBase: URL_BASE, revisarVendedor, antifraude, declararVentaOcasional });
 }
 
+// En desarrollo el servicio se guarda entre recargas. Si cambia su forma (por ejemplo, un método nuevo),
+// sube este número: así la copia vieja guardada se reemplaza y no falla con "no es una función".
+const VERSION_SERVICIO = 3;
+if (global.__escudoServicioVersion !== VERSION_SERVICIO) {
+  global.__escudoServicio = crearServicioDeLaApp();
+  global.__escudoServicioVersion = VERSION_SERVICIO;
+}
 export const servicioOrdenes: ServicioOrdenes = (global.__escudoServicio ??= crearServicioDeLaApp());

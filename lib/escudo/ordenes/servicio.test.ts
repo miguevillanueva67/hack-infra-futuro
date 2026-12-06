@@ -314,3 +314,109 @@ describe("Otras reglas", () => {
     expect(resumirCuenta({ ...cuentaVendedor, codigoBanco: "0012" })).toBe("BancoEstado · CuentaRUT ····5432");
   });
 });
+
+describe("El vendedor arma el link de venta", () => {
+  const venta = (cambios: Partial<Parameters<ServicioOrdenes["crearComoVendedor"]>[0]> = {}) =>
+    servicio.crearComoVendedor({
+      titulo: "Bici aro 29 usada",
+      montoClp: 150_000,
+      compradorRut: COMPRADOR,
+      compradorEmail: "comprador@ejemplo.cl",
+      vendedorRut: VENDEDOR,
+      vendedorEmail: "vendedora@ejemplo.cl",
+      cuenta: cuentaVendedor,
+      ...cambios,
+    });
+
+  it("nace aceptada, con el cobro amarrado al RUT del comprador, y sigue el flujo normal", async () => {
+    const { orden, codigoReclamo, claveVendedor } = await venta();
+    expect(orden.estado).toBe("PAYMENT_PENDING");
+    expect(orden.creadaPor).toBe("vendedor");
+    expect(orden.compradorAbrioLink).toBe(false);
+    expect(orden.cuentaVendedorResumen).toContain("5432");
+    expect((await servicio.obtener(orden.codigo, claveVendedor)).rol).toBe("vendedor");
+
+    // El comprador abre su link: canjea el código por su clave.
+    const { claveComprador } = await servicio.reclamar(orden.codigo, codigoReclamo);
+    const vista = await servicio.obtener(orden.codigo, claveComprador);
+    expect(vista.rol).toBe("comprador");
+    expect(vista.orden.urlPago).toBeTruthy();
+    expect(vista.orden.compradorAbrioLink).toBe(true);
+
+    // Solo el RUT del comprador puede pagar.
+    proveedor.pagar(repo.obtener(orden.codigo)!.pagoId!, OTRO);
+    expect(await codigoDeError(servicio.sincronizarPago(orden.codigo))).toBe("PAGADOR_DISTINTO");
+
+    // Con el pago del comprador y su QR, el vendedor cobra.
+    const otra = await venta({ titulo: "Casco" });
+    const comprador = await servicio.reclamar(otra.orden.codigo, otra.codigoReclamo);
+    proveedor.pagar(repo.obtener(otra.orden.codigo)!.pagoId!, COMPRADOR);
+    await servicio.sincronizarPago(otra.orden.codigo);
+    const { token } = await servicio.generarQr(otra.orden.codigo, comprador.claveComprador);
+    const r = await servicio.liberar(otra.orden.codigo, otra.claveVendedor, token);
+    expect(r.orden.estado).toBe("PAID_OUT");
+  });
+
+  it("ataque: el vendedor no puede generar el QR del comprador ni ver el link de pago", async () => {
+    const { orden, codigoReclamo, claveVendedor } = await venta();
+    // Nada de lo que recibe el vendedor sirve como clave del comprador.
+    expect(await codigoDeError(servicio.generarQr(orden.codigo, claveVendedor))).toBe("CLAVE_INVALIDA");
+    expect(await codigoDeError(servicio.generarQr(orden.codigo, codigoReclamo))).toBe("CLAVE_INVALIDA");
+    // El link de pago solo lo ve el comprador.
+    expect((await servicio.obtener(orden.codigo, claveVendedor)).orden.urlPago).toBeUndefined();
+  });
+
+  it("el código de reclamo sirve una sola vez; un código falso no sirve", async () => {
+    const { orden, codigoReclamo } = await venta();
+    expect(await codigoDeError(servicio.reclamar(orden.codigo, "inventado"))).toBe("CLAVE_INVALIDA");
+    await servicio.reclamar(orden.codigo, codigoReclamo);
+    // Si el vendedor (u otro) lo abrió primero, el comprador real recibe el aviso y no puede entrar.
+    let mensaje = "";
+    try {
+      await servicio.reclamar(orden.codigo, codigoReclamo);
+    } catch (e) {
+      mensaje = (e as ErrorEscudo).message;
+    }
+    expect(mensaje).toContain("ya se abrió en otro equipo");
+  });
+
+  it("la declaración se guarda solo con la cuenta a su RUT y el banco válidos", async () => {
+    const declarados: string[] = [];
+    servicio = crearServicioOrdenes(proveedor, repo, { ahora: () => reloj, declararVentaOcasional: (rut) => declarados.push(rut) });
+    expect(await codigoDeError(venta({ declara: true, cuenta: { ...cuentaVendedor, rut: "11111111-1" } }))).toBe("CUENTA_NO_COINCIDE");
+    expect(await codigoDeError(venta({ declara: true, cuenta: { ...cuentaVendedor, codigoBanco: "999" } }))).toBe("CUENTA_INVALIDA");
+    expect(declarados).toEqual([]);
+    await venta({ declara: true });
+    expect(declarados).toEqual(["222222222"]);
+  });
+
+  it("mismas revisiones que aceptar: cuenta de otro RUT, banco desconocido, mismo RUT y monto", async () => {
+    expect(await codigoDeError(venta({ cuenta: { ...cuentaVendedor, rut: "11111111-1" } }))).toBe("CUENTA_NO_COINCIDE");
+    expect(await codigoDeError(venta({ cuenta: { ...cuentaVendedor, codigoBanco: "999" } }))).toBe("CUENTA_INVALIDA");
+    expect(await codigoDeError(venta({ compradorRut: VENDEDOR }))).toBe("MISMO_RUT");
+    expect(await codigoDeError(venta({ montoClp: 10 }))).toBe("MONTO_INVALIDO");
+    expect(repo.listar()).toHaveLength(0); // ninguna orden a medias
+  });
+
+  it("respeta el techo de venta ocasional sin guardar la orden", async () => {
+    for (let i = 0; i < REGLAS.LIMITE_C2C_VENTAS_MES; i++) await ordenPagada(10_000);
+    const antes = repo.listar().length;
+    expect(await codigoDeError(venta({ montoClp: 10_000 }))).toBe("LIMITE_C2C");
+    expect(repo.listar()).toHaveLength(antes);
+  });
+
+  it("si el cobro falla, la orden queda anulada (no colgando)", async () => {
+    const original = proveedor.crearCobro;
+    proveedor.crearCobro = async () => {
+      throw new Error("Payku no respondió");
+    };
+    try {
+      expect(await codigoDeError(venta())).toBe("PROVEEDOR_FALLO");
+    } finally {
+      proveedor.crearCobro = original;
+    }
+    const [orden] = repo.listar();
+    expect(orden.estado).toBe("CANCELLED");
+    expect(orden.creadaPor).toBe("vendedor");
+  });
+});

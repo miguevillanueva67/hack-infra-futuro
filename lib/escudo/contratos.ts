@@ -130,6 +130,14 @@ export interface Orden {
   liberadaEn?: FechaIso;
   devolucionId?: string; // id de la devolución al comprador (Payku o simulador)
   devueltaEn?: FechaIso;
+  /** Quién armó la orden. Sin valor = el comprador (como en la versión 1). */
+  creadaPor?: RolEnOrden;
+  /**
+   * Solo si la armó el vendedor: hash del código de reclamo de un solo uso que va en el link del comprador.
+   * El vendedor NUNCA recibe la clave del comprador (si la tuviera, generaría el QR y cobraría sin entregar).
+   * Al reclamar se crea la clave del comprador y este campo se borra.
+   */
+  reclamoHash?: string;
   historial: EventoOrden[];
 }
 
@@ -150,6 +158,10 @@ export interface OrdenPublica {
   creadaEn: FechaIso;
   liberadaEn?: FechaIso;
   devueltaEn?: FechaIso;
+  /** "vendedor" = el vendedor propuso la venta y el comprador debe revisarla antes de pagar. */
+  creadaPor?: RolEnOrden;
+  /** Solo en órdenes que armó el vendedor: true cuando el comprador ya abrió (reclamó) su link. */
+  compradorAbrioLink?: boolean;
   historial: EventoOrden[];
 }
 
@@ -263,6 +275,27 @@ export interface ServicioOrdenes {
     vendedorRut: string;
   }): Promise<{ orden: OrdenPublica; claveComprador: string; claveVendedor: string }>;
 
+  /**
+   * El VENDEDOR arma la venta (link de venta): con las mismas revisiones que `aceptar` (cuenta a su RUT,
+   * banco, límite del mes o Modo Pyme, riesgo). La orden nace en SELLER_ACCEPTED y con el cobro creado
+   * (PAYMENT_PENDING), amarrado al RUT del comprador. Si el cobro falla, la orden queda CANCELLED.
+   * Devuelve un código de reclamo (NO la clave del comprador): el comprador lo canjea con `reclamar`.
+   * Con `declara`, guarda la declaración de venta ocasional después de validar la cuenta y el banco.
+   */
+  crearComoVendedor(e: {
+    titulo: string;
+    montoClp: number;
+    compradorRut: string;
+    compradorEmail: string;
+    vendedorRut: string;
+    vendedorEmail: string;
+    cuenta: CuentaBancaria;
+    declara?: boolean;
+  }): Promise<{ orden: OrdenPublica; codigoReclamo: string; claveVendedor: string }>;
+
+  /** El comprador abre el link del vendedor: canjea el código de reclamo (una sola vez) por su clave. */
+  reclamar(codigo: string, codigoReclamo: string): Promise<{ orden: OrdenPublica; claveComprador: string }>;
+
   /** Devuelve la orden y qué rol tiene quien trae esa clave. Lanza CLAVE_INVALIDA si no calza. */
   obtener(codigo: string, clave: string): Promise<{ orden: OrdenPublica; rol: RolEnOrden }>;
 
@@ -300,6 +333,9 @@ export type RespuestaApi<T> = { ok: true; data: T } | { ok: false; error: { codi
  *
  * POST /api/escudo/ordenes                          body: Parameters<ServicioOrdenes["crear"]>[0]
  *      → { orden, claveComprador, claveVendedor, linkComprador, linkVendedor }
+ * POST /api/escudo/ordenes/venta                    body: Parameters<ServicioOrdenes["crearComoVendedor"]>[0]
+ *      → RespuestaCrearVenta   (el vendedor arma el link de venta; el del comprador lleva ?r=codigoReclamo)
+ * POST /api/escudo/ordenes/[codigo]/reclamar         body: { r } → { orden, claveComprador }
  * GET  /api/escudo/ordenes/[codigo]?k=CLAVE          → { orden, rol }
  * POST /api/escudo/ordenes/[codigo]/aceptar          body: { k, vendedorEmail, cuenta } → { orden }
  * POST /api/escudo/ordenes/[codigo]/rechazar         body: { k } → { orden }
@@ -322,9 +358,18 @@ export interface RespuestaCrearOrden {
   linkVendedor: string; // /escudo/v/[codigo]?k=claveVendedor
 }
 
+/** Lo que recibe el vendedor al armar el link de venta: nunca la clave del comprador. */
+export interface RespuestaCrearVenta {
+  orden: OrdenPublica;
+  claveVendedor: string;
+  linkComprador: string; // /escudo/c/[codigo]?r=codigoReclamo
+  linkVendedor: string; // /escudo/v/[codigo]?k=claveVendedor
+}
+
 /** Páginas (Rol 3): */
 export const PAGINAS = {
   crear: "/escudo",
   comprador: (codigo: string, k: string) => `/escudo/c/${codigo}?k=${encodeURIComponent(k)}`,
+  compradorReclamo: (codigo: string, r: string) => `/escudo/c/${codigo}?r=${encodeURIComponent(r)}`,
   vendedor: (codigo: string, k: string) => `/escudo/v/${codigo}?k=${encodeURIComponent(k)}`,
 } as const;

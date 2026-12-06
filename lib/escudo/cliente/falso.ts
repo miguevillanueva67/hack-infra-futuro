@@ -203,6 +203,27 @@ export const clienteFalso: ClienteEscudo = {
     };
   },
 
+  /**
+   * Imitación simple: crea la orden y la acepta de inmediato con la cuenta del vendedor.
+   * OJO: este cliente de prueba NO imita la seguridad del reclamo (usa la clave del comprador como código).
+   */
+  async crearVenta(d) {
+    const r = await clienteFalso.crearOrden({ titulo: d.titulo, montoClp: d.montoClp, compradorRut: d.compradorRut, compradorEmail: d.compradorEmail, vendedorRut: d.vendedorRut });
+    const { orden } = await clienteFalso.aceptar(r.orden.codigo, r.claveVendedor, { vendedorEmail: d.vendedorEmail, cuenta: d.cuenta });
+    return {
+      orden: { ...orden, creadaPor: "vendedor" },
+      claveVendedor: r.claveVendedor,
+      linkComprador: `/escudo/c/${orden.codigo}?r=${encodeURIComponent(r.claveComprador)}`,
+      linkVendedor: r.linkVendedor,
+    };
+  },
+
+  async reclamar(codigo, r) {
+    const { orden, rol } = await clienteFalso.obtenerOrden(codigo, r);
+    if (rol !== "comprador") throw new ErrorCliente("CLAVE_INVALIDA", "El link no corresponde a esta orden.");
+    return { orden, claveComprador: r };
+  },
+
   async obtenerOrden(codigo, k) {
     await espera();
     const o = buscar(leer(), codigo);
