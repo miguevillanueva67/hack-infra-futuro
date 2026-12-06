@@ -22,3 +22,4 @@
 - 2026-12-06: **La v2 es la única versión de la app** (José). Se quitó el interruptor `NEXT_PUBLIC_ESCUDO_V2`: la v2 está siempre encendida y la v1 queda como trabajo pasado.
 - 2026-12-06: **Devoluciones: solo el comprador anula** (José). No existe "anular de mutuo acuerdo", porque el otro podría no aceptar y la plata quedaría retenida. Al vendedor se le avisa en su pantalla y se le pide escanear el QR antes de soltar el producto.
 - 2026-12-06: **Payku sin escrow.** La cuenta sandbox no tiene retención ("your account is not escrow"). Si la demo usa Payku, va en modo híbrido (cobro real en la pasarela, retención y depósito simulados), y así se dice en el pitch. Para retención real hay que pedirle a Payku que habilite escrow.
+- 2026-12-06: El Copiloto Pyme se integra con el cliente real y los datos reales del vendedor; el cliente falso queda solo para pruebas. Sin claves, el copiloto responde con respuestas preparadas y la voz del navegador, así la demo no se cae.

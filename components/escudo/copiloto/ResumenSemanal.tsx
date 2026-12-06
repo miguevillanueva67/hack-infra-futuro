@@ -4,19 +4,12 @@
 
 import { useState, type ReactNode } from "react";
 import type { ResumenPyme } from "@/lib/escudo/copiloto/contratos";
-import { formatoClp } from "@/lib/escudo/cliente/mensajes";
+import { textoResumenSemanal } from "@/lib/escudo/copiloto/voz";
 import { Boton, BotonEnlace, Tarjeta } from "../ui";
-
-/** Frase del resumen. Clemente tiene la definitiva (textoResumenSemanal en voz.ts); esta es la de las pantallas. */
-export function fraseResumen(r: ResumenPyme): string {
-  const ventas = `${r.semana.ventas} ${r.semana.ventas === 1 ? "venta" : "ventas"}`;
-  const techo = r.techo ? ` Te quedan ${formatoClp(r.techo.quedaMontoClp)} antes del techo.` : "";
-  return `Esta semana vendiste ${formatoClp(r.semana.montoClp)} en ${ventas}.${techo} Tu IVA estimado del mes es ${formatoClp(r.ivaEstimadoClp)}.`;
-}
 
 export function ResumenSemanal({ resumen, botonVoz }: { resumen: ResumenPyme; botonVoz?: (texto: string) => ReactNode }) {
   const [leyendo, setLeyendo] = useState(false);
-  const frase = fraseResumen(resumen);
+  const frase = textoResumenSemanal(resumen);
 
   function escuchar() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;

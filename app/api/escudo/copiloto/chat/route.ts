@@ -2,10 +2,11 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { ErrorEscudo } from "@/lib/escudo/contratos";
 import { LIMITES_COPILOTO, type PaqueteCopiloto } from "@/lib/escudo/copiloto/contratos";
-import { PAQUETE_EJEMPLO } from "@/lib/escudo/copiloto/falso";
+import { paqueteCopiloto } from "@/lib/escudo/copiloto/datos";
+import { servicioPymeApp } from "@/lib/escudo/v2/app";
 import { crearLimitador, responderCopiloto } from "@/lib/escudo/copiloto/mistral";
 import { leerCuerpo, responderExcepcion, responderOk } from "@/lib/escudo/ordenes/http";
-import { exigirV2, limitarPorIp, vendedorDelLink } from "@/lib/escudo/v2/http";
+import { exigirV2, limitarPorIp, ordenesGuardadas, vendedorDelLink } from "@/lib/escudo/v2/http";
 
 // POST /api/escudo/copiloto/chat  { codigo, k, mensajes } → RespuestaCopiloto (Rol B, Miguel)
 // Solo con el link del VENDEDOR. A Mistral viajan números y estados; nunca RUT, nombres ni cuentas.
@@ -27,15 +28,9 @@ const esquemaChat = z.object({
 
 const limitador = crearLimitador();
 
-/**
- * El paquete con los números del vendedor.
- * INTEGRACIÓN (José): cuando entre la rama de Renato, cambiar esta función por:
- *   paqueteCopiloto(servicioPymeApp().perfilDe(rut), ordenesGuardadas())
- * (de "@/lib/escudo/copiloto/datos", "@/lib/escudo/v2/app" y "@/lib/escudo/v2/http").
- */
-function paqueteDelVendedor(rut: string): PaqueteCopiloto {
-  void rut;
-  return structuredClone(PAQUETE_EJEMPLO);
+/** El paquete con los números reales del vendedor (Rol A). Solo números y estados. */
+async function paqueteDelVendedor(rut: string): Promise<PaqueteCopiloto> {
+  return paqueteCopiloto(servicioPymeApp().perfilDe(rut), await ordenesGuardadas());
 }
 
 export async function POST(req: NextRequest) {
@@ -47,7 +42,7 @@ export async function POST(req: NextRequest) {
     if (!limitador.permitir(cuerpo.codigo)) {
       throw new ErrorEscudo("DEMASIADOS_INTENTOS", "Le hiciste muchas preguntas seguidas al copiloto. Espera un minuto.");
     }
-    const respuesta = await responderCopiloto(cuerpo.mensajes, paqueteDelVendedor(rut));
+    const respuesta = await responderCopiloto(cuerpo.mensajes, await paqueteDelVendedor(rut));
     return responderOk(respuesta);
   } catch (e) {
     return responderExcepcion(e);
