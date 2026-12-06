@@ -14,7 +14,7 @@ import { EscanerQr } from "./EscanerQr";
 import { Pasos } from "./Pasos";
 import { ResumenOrden } from "./ResumenOrden";
 import { Aviso, Boton, Campo, Cargando, Fila, Tarjeta, Titulo, claseEntrada } from "./ui";
-import { BotonPasarAPyme, PanelVendedorV2, necesitaDeclaracion, useVendedorV2 } from "./v2/PanelVendedorV2";
+import { BotonPasarAPyme, EnlaceMisVentas, PanelVendedorV2, necesitaDeclaracion, useVendedorV2 } from "./v2/PanelVendedorV2";
 
 const TIPOS: { valor: TipoCuenta; nombre: string }[] = [
   { valor: 2, nombre: "CuentaRUT / Vista" },
@@ -307,6 +307,7 @@ export function VistaVendedor({ codigo, k }: { codigo: string; k: string }) {
       )}
 
       {comprobanteVisible && <VerComprobante c={comprobanteVisible} />}
+      {comprobanteVisible && <EnlaceMisVentas codigo={codigo} k={k} />}
 
       {e === "PAID_OUT" && (
         <details className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">

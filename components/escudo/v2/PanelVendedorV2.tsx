@@ -88,3 +88,13 @@ export function BotonPasarAPyme({ codigo, k }: { codigo: string; k: string }) {
     </div>
   );
 }
+
+/** Enlace "Mis ventas" bajo el comprobante. */
+export function EnlaceMisVentas({ codigo, k }: { codigo: string; k: string }) {
+  if (!v2Activa()) return null;
+  return (
+    <BotonEnlace href={PAGINAS_V2.ventas(codigo, k)} variante="secundario">
+      📊 Mis ventas del mes
+    </BotonEnlace>
+  );
+}
