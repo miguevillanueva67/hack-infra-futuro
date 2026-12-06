@@ -13,6 +13,7 @@ La prueba del flujo completo (tu servicio + el simulador real del Rol 1) encontr
 - En `sincronizarPago` (`lib/escudo/ordenes/servicio.ts`), la línea `if (cobro.estado !== "pagado") return ...` sale **antes** de revisar el pagador, así que no se lanza **PAGADOR_DISTINTO** y la pantalla no puede mostrar el aviso de cuenta mula.
 - **Arreglo:** revisar `cobro.pagadorRut` distinto de `orden.compradorRut` **antes** de mirar el estado (con cualquier estado), y lanzar PAGADOR_DISTINTO sin cambiar la orden. Si después paga el comprador correcto, el cobro pasa a `"pagado"` y la orden debe avanzar a FUNDED_ESCROW.
 - Agrega a tu `proveedor-falso.ts` el mismo comportamiento (pago de otro RUT → `"rechazado"` con `pagadorRut`) y una prueba.
+- **Detalle menor (02:40):** en modo sandbox, Payku entrega códigos de banco de 4 dígitos ("0012"). En `resumirCuenta`/`nombreBanco`, compara los códigos sin ceros a la izquierda, para que se vea "BancoEstado · CuentaRUT" y no "Banco 0012".
 - Cuando esté, súbelo y deja tu estado otra vez en **LISTO PARA INTEGRAR**.
 
 ## Tareas (en orden)
