@@ -185,10 +185,36 @@ export function CrearOrden() {
           </Boton>
         </Tarjeta>
       </form>
-      <ul className="space-y-2 px-1 text-sm text-slate-600">
-        <li>🔒 Solo tu RUT puede pagar: nada de cuentas mula.</li>
-        <li>🏦 La plata solo llega a una cuenta del mismo RUT del vendedor.</li>
-        <li>📱 Se libera cuando el vendedor escanea tu QR en la entrega.</li>
+      <section className="aparecer rounded-3xl bg-white/70 p-5 ring-1 ring-slate-200/70">
+        <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-indigo-700">Cómo funciona</p>
+        <ol className="space-y-3">
+          {[
+            ["1", "Pagas y la plata queda retenida", "El vendedor ve que pagaste, pero todavía no la recibe."],
+            ["2", "Te juntas y revisas el producto", "Si no llega o no es lo acordado, la plata sigue retenida."],
+            ["3", "Muestras tu QR y se libera", "El vendedor lo escanea y recibe su plata."],
+          ].map(([n, titulo, texto]) => (
+            <li key={n} className="flex gap-3">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-bold text-white">
+                {n}
+              </span>
+              <div>
+                <p className="font-semibold text-slate-900">{titulo}</p>
+                <p className="text-sm text-slate-600">{texto}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <ul className="grid grid-cols-1 gap-2 text-sm text-slate-700">
+        <li className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70">
+          <span aria-hidden>🔒</span> Solo tu RUT puede pagar: nada de cuentas mula.
+        </li>
+        <li className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70">
+          <span aria-hidden>🏦</span> La plata solo llega a una cuenta del mismo RUT del vendedor.
+        </li>
+        <li className="flex items-center gap-2 rounded-2xl bg-white px-3 py-2.5 ring-1 ring-slate-200/70">
+          <span aria-hidden>🛡️</span> Frase de seguridad y verificador contra links falsos.
+        </li>
       </ul>
     </>
   );

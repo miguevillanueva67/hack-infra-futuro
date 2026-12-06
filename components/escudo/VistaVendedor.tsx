@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import type { Comprobante, TipoCuenta } from "@/lib/escudo/contratos";
 import { escudo } from "@/lib/escudo/cliente";
+import { escudoV2 } from "@/lib/escudo/cliente/v2";
 import { codigoDeError, formatoClp, formatoFecha, mensajeDeError } from "@/lib/escudo/cliente/mensajes";
 import { useOrden } from "@/lib/escudo/cliente/useOrden";
 import { formatearRut, rutEsValido } from "@/lib/escudo/rut";
@@ -13,6 +14,8 @@ import { EscanerQr } from "./EscanerQr";
 import { Pasos } from "./Pasos";
 import { ResumenOrden } from "./ResumenOrden";
 import { Aviso, Boton, Campo, Cargando, Fila, Tarjeta, Titulo, claseEntrada } from "./ui";
+import { BotonPasarAPyme, EnlaceMisVentas, PanelVendedorV2, necesitaDeclaracion, useVendedorV2 } from "./v2/PanelVendedorV2";
+import { PanelSeguridad, useSeguridadV2 } from "./v2/SeguridadOrden";
 
 const TIPOS: { valor: TipoCuenta; nombre: string }[] = [
   { valor: 2, nombre: "CuentaRUT / Vista" },
@@ -42,6 +45,9 @@ function FormularioAceptar({
   const [numero, setNumero] = useState("");
   const [accion, setAccion] = useState<string | null>(null);
   const [error, setError] = useState<{ codigo: string; texto: string } | null>(null);
+  const datosV2 = useVendedorV2(codigo, k); // v2: null con el interruptor apagado
+  const [declara, setDeclara] = useState(false);
+  const pideDeclaracion = necesitaDeclaracion(datosV2);
 
   useEffect(() => {
     escudo
@@ -51,7 +57,7 @@ function FormularioAceptar({
   }, []);
 
   const numeroOk = /^\d{1,12}$/.test(numero);
-  const listo = /\S+@\S+\.\S+/.test(email) && titular.trim() && rutEsValido(rut) && banco && numeroOk;
+  const listo = /\S+@\S+\.\S+/.test(email) && titular.trim() && rutEsValido(rut) && banco && numeroOk && (!pideDeclaracion || declara);
 
   async function aceptar(e: React.FormEvent) {
     e.preventDefault();
@@ -59,6 +65,7 @@ function FormularioAceptar({
     setAccion("aceptar");
     setError(null);
     try {
+      if (pideDeclaracion) await escudoV2.declarar(codigo, k); // v2: primero se guarda la declaración
       const r = await escudo.aceptar(codigo, k, {
         vendedorEmail: email.trim(),
         cuenta: { titular: titular.trim(), rut, codigoBanco: banco, tipo, numero },
@@ -134,12 +141,14 @@ function FormularioAceptar({
         >
           <input className={claseEntrada} inputMode="numeric" value={numero} placeholder="98765432" onChange={(e) => setNumero(e.target.value.replace(/\s/g, ""))} />
         </Campo>
+        <PanelVendedorV2 codigo={codigo} k={k} datos={datosV2} declara={declara} setDeclara={setDeclara} />
         {error && (
           <Aviso
             tipo={error.codigo === "LIMITE_C2C" ? "alerta" : "error"}
             titulo={error.codigo === "CUENTA_NO_COINCIDE" ? "Cuenta rechazada" : error.codigo === "LIMITE_C2C" ? "Pasa a Modo Pyme" : undefined}
           >
             {error.texto}
+            {error.codigo === "LIMITE_C2C" && <BotonPasarAPyme codigo={codigo} k={k} />}
           </Aviso>
         )}
         <Boton type="submit" disabled={!listo} cargando={accion === "aceptar"}>
@@ -180,6 +189,7 @@ export function VistaVendedor({ codigo, k }: { codigo: string; k: string }) {
   const [liberando, setLiberando] = useState(false);
   const [aviso, setAviso] = useState<{ tipo: "error" | "alerta" | "ok"; titulo?: string; texto: string } | null>(null);
   const [comprobante, setComprobante] = useState<Comprobante | null>(null);
+  const seguridad = useSeguridadV2(codigo, k, orden?.estado); // v2: null con el interruptor apagado
 
   if (!k) return <Aviso tipo="error" titulo="Falta la clave del link">Abre el link completo que te mandó el comprador.</Aviso>;
   if (error && !orden) return <Aviso tipo="error">{error}</Aviso>;
@@ -253,6 +263,7 @@ export function VistaVendedor({ codigo, k }: { codigo: string; k: string }) {
     <>
       <Pasos estado={e} />
       <ResumenOrden orden={orden} detalle={e === "CREATED"} />
+      {e !== "PAID_OUT" && <PanelSeguridad seguridad={seguridad} rol="vendedor" />}
 
       {e === "CREATED" && <FormularioAceptar codigo={codigo} k={k} vendedorRut={orden.vendedorRut} alTerminar={setOrden} />}
 
@@ -299,6 +310,7 @@ export function VistaVendedor({ codigo, k }: { codigo: string; k: string }) {
       )}
 
       {comprobanteVisible && <VerComprobante c={comprobanteVisible} />}
+      {comprobanteVisible && <EnlaceMisVentas codigo={codigo} k={k} />}
 
       {e === "PAID_OUT" && (
         <details className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
