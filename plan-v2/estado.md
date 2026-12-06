@@ -3,11 +3,11 @@
 **Rama:** `v2/nivel-2` · **Carpeta:** `C:\hack-infra-futuro` · **Persona:** José (jjrv32)
 **Pull request:** #1 (en borrador) · **Última actualización:** 2026-12-06
 
-**Situación:** SIN EMPEZAR
+**Situación:** TRABAJANDO
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA REVISAR -->
 
 ## Partes
-- [ ] Parte 0 · Base (contrato v2, errores nuevos, interruptor, vendedores)
+- [x] Parte 0 · Base (contrato v2, errores nuevos, interruptor, vendedores)
 - [ ] Parte 1 · Reglas del Nivel 1 y del Modo Pyme (declaración, SII simulado)
 - [ ] Parte 2 · Enganche en la venta
 - [ ] Parte 3 · API v2
@@ -17,15 +17,16 @@
 - [ ] Parte 7 · Prueba final y entrega
 
 ## Hecho
--
+- Parte 0: `contratos-v2.ts` (perfil, declaración, Pyme, cumplimiento, resúmenes, rutas), 5 errores nuevos agregados a `contratos.ts` (sin cambiar los existentes) con sus mensajes, `v2/interruptor.ts`, `v2/vendedores.ts` (archivo `.data/vendedores.json`) y sus pruebas. Variables nuevas en `.env.example`.
 
 ## En curso
--
+- Parte 1 · Reglas del Nivel 1 y del Modo Pyme
 
 ## Bloqueos
 -
 
 ## Última prueba
+- Parte 0: `npm test` 60 OK + 1 omitida; `npm run build` OK
 - Base de partida (main 814b238): `npm test` 58 OK + 1 omitida; `npm run build` OK
 - Versión 1 con interruptor apagado: (sin probar)
 

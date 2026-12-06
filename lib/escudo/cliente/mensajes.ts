@@ -18,6 +18,12 @@ const MENSAJES: Record<CodigoError | "RED", string> = {
   NO_EXISTE: "No encontramos esta orden. Revisa que el link esté completo.",
   PROVEEDOR_FALLO: "Payku no respondió. Espera un momento e inténtalo otra vez.",
   RED: "No pudimos conectarnos. Revisa tu internet e inténtalo otra vez.",
+  // Versión 2
+  DECLARACION_REQUERIDA: "Para vender en modo ocasional, marca la declaración de que vendes algo tuyo y usado de vez en cuando.",
+  DATOS_PYME_INVALIDOS: "Revisa los datos de tu inicio de actividades: RUT válido, giro y una fecha que no sea futura.",
+  YA_ES_PYME: "Ya estás en Modo Pyme.",
+  VERIFICACION_PENDIENTE: "Te falta un paso anterior del Modo Pyme.",
+  V2_APAGADA: "Esta función no está activa.",
 };
 
 export function mensajeDeError(e: unknown): { codigo: string; texto: string } {
