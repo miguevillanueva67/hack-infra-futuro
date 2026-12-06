@@ -1,7 +1,7 @@
 # Estado · Plan v2 (Modo Pyme)
 
-**Rama:** `v2/nivel-2` · **Carpeta:** `C:\hack-infra-futuro-v2` · **Persona:** José (jjrv32)
-**Pull request:** (en borrador, ver GitHub) · **Última actualización:** 2026-12-06
+**Rama:** `v2/nivel-2` · **Carpeta:** `C:\hack-infra-futuro` · **Persona:** José (jjrv32)
+**Pull request:** #1 (en borrador) · **Última actualización:** 2026-12-06
 
 **Situación:** SIN EMPEZAR
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA REVISAR -->

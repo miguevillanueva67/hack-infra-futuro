@@ -1,7 +1,7 @@
 # Plan v2 · Nivel 2 "Modo Pyme" del Escudo de Pago
 
-Plan para que **José trabaje solo** la versión 2, por partes, con `/goal seguir plan v2` (o `/seguir-plan-v2`).
-Todo vive en la rama **`v2/nivel-2`**, en la carpeta **`C:\hack-infra-futuro-v2`**, y se propone al equipo con un **pull request en borrador** hacia `main`. Nada entra a `main` hasta que el equipo lo apruebe.
+Plan para que **José trabaje solo** la versión 2, por partes, con `/goal seguir plan v2` (o `/seguir-plan-v2`). **José es su propio orquestador:** él construye, él revisa y él decide si pasa a `main`.
+Todo vive en la rama **`v2/nivel-2`**, en esta misma carpeta del proyecto (`C:\hack-infra-futuro`), y queda en el **pull request en borrador** hacia `main` (#1). Nada entra a `main` hasta que José lo pida.
 
 - **Estado y avance:** `plan-v2/estado.md` (Claude lo actualiza en cada parte).
 - **La idea original:** `docs/Especificacion_Proyecto_Para_Claude.pdf`, sección 3 "Nivel 2: Modo Pyme".
@@ -28,7 +28,7 @@ Hoy (versión 1), cuando un vendedor supera el techo de venta ocasional (5 venta
 3. **No se tocan:** `lib/escudo/contratos.ts`, los archivos `*.test.ts` existentes ni `pruebas/flujo-completo.test.ts`. Solo se **agregan** pruebas nuevas.
 4. **Datos aparte:** los vendedores se guardan en `.data/vendedores.json`. No cambia el formato de `.data/escudo.json`.
 5. **Después de cada parte:** `npm test` (**todas** las pruebas, las de la versión 1 incluidas) y `npm run build` sin errores. Si algo de la versión 1 falla, se arregla antes de seguir o se deshace la parte.
-6. **Git:** solo la rama `v2/nivel-2`. Nunca `main`, nunca las ramas `escudo/*`, nunca merge hacia `main`, nunca `push --force`. El pull request se queda **en borrador**.
+6. **Git:** solo la rama `v2/nivel-2`. Nunca `main`, nunca las ramas `escudo/*`, nunca `push --force`. El pull request se queda **en borrador** y Claude **nunca lo une por su cuenta**: solo si José lo pide en el chat (por ejemplo "une la v2 a main"), con pruebas y compilación en verde.
 7. **Nunca dinero real ni datos reales** (igual que la versión 1): modo `simulado`, RUT y datos ficticios de `pruebas/datos-prueba.ts`.
 8. **Datos personales:** la foto de verificación nunca sale del navegador. No se guardan imágenes ni RUT completos en registros.
 
@@ -97,7 +97,7 @@ Todas responden `{ ok, data | error }` como la versión 1, y 404 (`V2_APAGADA`) 
 ### Parte 6 · Prueba final y entrega
 - `pruebas/v2-modo-pyme.test.ts`: 5 ventas → la sexta da `LIMITE_C2C` → solicitar Pyme → verificar → la sexta se acepta → el resumen cuadra.
 - `npm test`, `npm run build` y `npx eslint` sobre los archivos v2: sin errores.
-- **Prueba en el navegador en el puerto 3001** (`npm run dev -- -p 3001`, con `NEXT_PUBLIC_ESCUDO_V2=1`): recorrer el caso de arriba en dos ventanas tamaño celular.
+- **Prueba en el navegador** (`npm run dev`, http://localhost:3000, con `NEXT_PUBLIC_ESCUDO_V2=1`): recorrer el caso de arriba en dos ventanas tamaño celular.
 - **Prueba con el interruptor apagado:** el flujo de la versión 1 sigue igual.
 - Estado en **LISTO PARA REVISAR** y actualizar la descripción del pull request con lo que quedó.
 
@@ -107,7 +107,7 @@ Todas responden `{ ok, data | error }` como la versión 1, y 404 (`V2_APAGADA`) 
 - El enganche del límite se complica → dejarlo y mostrar el Modo Pyme como pantalla aparte (la venta 6 seguiría bloqueada). Anotarlo.
 - Si una parte rompe pruebas de la versión 1 y no se arregla en 20 minutos → `git restore` de esa parte y seguir con la siguiente.
 
-## 6. Qué decir en el pitch (si el equipo lo integra)
+## 6. Qué decir en el pitch (si la v2 pasa a `main`)
 - "El Nivel 2 está construido como flujo: detecta la habitualidad, guía a Modo Pyme y concilia ventas".
 - "La verificación de identidad y la consulta al SII están **simuladas** en la demo; en producción se harían con un proveedor de identidad y fuentes oficiales".
 - No decir que validamos contra el SII ni que cumplimos la normativa: es orientación de diseño (ver `docs/escudo/legal.md`).
