@@ -13,6 +13,26 @@ Revisado el 2026-12-06. Solo datos públicos, con su enlace. Lo que no pudimos c
 
 No encontramos una cifra oficial solo de estafas en compraventas entre personas. No inventarla.
 
+### 1b. Más cifras: estafas a personas y mercado informal (buscadas el 2026-12-06)
+
+Revisadas leyendo la página original. Son encuestas o estudios distintos: **no se pueden sumar ni comparar entre sí**.
+
+**Estafas a personas**
+- **6 de cada 10 cayeron en una estafa por redes sociales:** estudio de Eric S. Mayne (Ingeniería Comercial, U. Andrés Bello), 1.607 personas mayores de 18 años residentes en Chile, entre 2023 y 2025. El 60,1 % fue víctima de una estafa financiera por redes sociales. Plataformas: Instagram 44,76 %, Facebook 20,90 %, Telegram 19,24 %, WhatsApp 15,1 %. El monto más común por estafa: $100.001 a $200.000. Ojo: mira sobre todo estafas de inversión, no solo compraventas ([Emol, 04-06-2025](https://www.emol.com/noticias/Economia/2025/06/04/1168317/estafas-redes-sociales-estudio.html)).
+- **1 de cada 5 fue estafado comprando en línea en Navidad:** informe de Norton (2026). El 20 % de los consumidores encuestados sufrió una estafa en sus compras navideñas; el 92 % de ellos perdió dinero, en promedio **$186.814**. El 47 % de las víctimas fue estafado en redes sociales y el 41 % de los encuestados compró a vendedores sospechosos porque la oferta parecía muy buena. Ojo: la nota no da el tamaño de la muestra ([Radio Agricultura, 05-11-2026](https://www.radioagricultura.cl/noticias/estafas-online-en-chile-20-de-los-consumidores-fue-victima-y-perdio-en-promedio-mas-de-186-mil_20261105/)).
+- **Casos de Marketplace en 2026:** la PDI desarticuló una banda que se hacía pasar por compradora de autos en Marketplace y pagaba con vales vista, cheques o transferencias simuladas: 38 víctimas y unos $378 millones ([BioBioChile, 19-04-2026](https://www.biobiochile.cl/noticias/nacional/chile/2026/04/19/pdi-desarticula-banda-dedicada-a-estafas-por-internet-a-traves-de-compra-y-venta-de-vehiculos.shtml)). El 04-12-2026 la PDI detuvo en Lautaro a una mujer prófuga por estafas con autos en Marketplace: 10 víctimas y más de $100 millones ([Temuco Ya](https://www.temucoya.cl/2026/12/04/capturan-en-lautaro-a-mujer-profuga-por-millonarias-estafas-con-vehiculos-en-marketplace/)).
+
+**Mercado informal**
+- **Trabajo informal:** 27,0 % de los ocupados en abril-junio de 2026, es decir **2.537.804 personas**, 114.606 más que un año antes ([INE, 05-08-2026](https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2026/08/05/tasa-de-ocupaci%C3%B3n-informal-a-nivel-nacional-lleg%C3%B3-a-27-0-en-el-trimestre-abril-junio-de-2026)). Un medio informa 26,4 % para julio-septiembre, pero no lo confirmamos en el sitio del INE ([The Clinic](https://www.theclinic.cl/2026/11/03/informalidad-laboral-aumenta-levemente-a-264-supera-los-24-de-millones-de-trabajadores/)).
+- **Comercio informal en internet:** según la Cámara Nacional de Comercio (panel de más de 7.000 consumidores), la informalidad online **creció 19 % en 2025**, contra 12 % del comercio electrónico total. Las compras informales online sumaron entre US$1.000 y US$1.100 millones en 2024. Según su gerenta de estudios, cerca de la mitad de lo que se compra en redes sociales es prácticamente sin boleta, sobre todo en Instagram, Facebook y WhatsApp ([Pauta, 27-02-2026](https://www.pauta.cl/economia/2026/02/27/estudio-de-la-cnc-arroja-que-comercio-informal-online-crecio-19-en-2025.html)). Ojo: la CNC es un gremio que pide regular a quienes venden por redes.
+
+**No usar (sin fuente primaria):** "más de 15.000 denuncias a la PDI por estafas en compras online en 2025" y "los delitos económicos subieron 16,5 %": solo aparecen en sitios que no citan el informe de la PDI.
+
+**Frases para el pitch (con fuente):**
+- "6 de cada 10 personas en Chile dicen haber caído en una estafa por redes sociales, y la red número uno es Instagram" (UNAB, 2025).
+- "Uno de cada cuatro trabajadores en Chile es informal: 2,5 millones de personas. Muchos venden por WhatsApp e Instagram, y cobran con una transferencia que no protege a nadie" (INE, 2026; la segunda frase es nuestra lectura, no una cifra).
+- "El comercio informal por internet creció 19 % en 2025, más que el comercio electrónico total" (CNC).
+
 ## 2. Competencia
 
 | | **Trado** | **Pulga** | **Dily** | **2x3** | **Nosotros (Escudo)** |
