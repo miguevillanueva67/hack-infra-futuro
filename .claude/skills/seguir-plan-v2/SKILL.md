@@ -1,6 +1,6 @@
 ---
 name: seguir-plan-v2
-description: Construye por partes la versión 2 del Escudo de Pago (Nivel 2 "Modo Pyme") en la rama v2/nivel-2, sin tocar la versión 1, y la deja en el pull request en borrador #1. José es su propio orquestador. Úsala cuando José diga "seguir plan v2", "/goal seguir plan v2", "sigue la v2" o "continúa el modo pyme".
+description: Construye por partes la versión 2 del Escudo de Pago (Nivel 1 reforzado, Nivel 2 "Modo Pyme" y cumplimiento SII) en la rama v2/nivel-2, sin tocar la versión 1, y la deja en el pull request en borrador #1. José es su propio orquestador. Úsala cuando José diga "seguir plan v2", "/goal seguir plan v2", "sigue la v2" o "continúa el modo pyme".
 ---
 # Seguir el plan v2 (Modo Pyme)
 
@@ -18,7 +18,7 @@ Trabajas **solo con José**, que no programa: habla en español simple y explica
 ## 2. Trabajar una parte a la vez (en el orden del plan)
 Toma la **primera parte sin marcar** en `plan-v2/estado.md` y haz este ciclo:
 1. **Leer:** usa el ayudante `lector` para la documentación y el código que necesites.
-2. **Diseñar:** si la parte toca la regla del límite, claves o datos personales (partes 2 y 3, y la foto de la parte 4), consulta al `arquitecto` antes de construir.
+2. **Diseñar:** si la parte toca la regla de venta, claves o datos personales (partes 2, 3 y 6, y la foto de la parte 4), consulta al `arquitecto` antes de construir.
 3. **Construir:** encarga el código al `constructor` con la tarea exacta, los archivos permitidos (sección 3 del plan) y las reglas de oro.
 4. **Probar:** el `probador` corre `npm test` (**todas** las pruebas, las de la versión 1 incluidas) y `npm run build`, y arregla lo que falle. **Si falla una prueba de la versión 1, eso tiene prioridad.**
 5. **Guardar:** `git add` solo los archivos de la v2 y `plan-v2/estado.md`; commit corto en español que empiece con "v2:"; `git push origin v2/nivel-2`.
@@ -28,8 +28,9 @@ Toma la **primera parte sin marcar** en `plan-v2/estado.md` y haz este ciclo:
 
 ## 3. Reglas que nunca se rompen
 - **Solo la rama `v2/nivel-2`.** Nunca subas a `main`, nunca hagas merge hacia `main`, nunca toques las ramas `escudo/*`, nunca `push --force`, nunca borres ramas. **Nunca marques el pull request como listo ni lo unas por tu cuenta**: solo si José lo pide en el chat, y solo con `npm test` y `npm run build` en verde.
-- **No romper la versión 1:** todo lo nuevo detrás de `NEXT_PUBLIC_ESCUDO_V2=1`; no editar `lib/escudo/contratos.ts` ni las pruebas existentes; cambios mínimos en archivos v1 (solo los enganches del plan).
-- **Nunca dinero real ni datos reales.** La verificación de identidad y el inicio de actividades son **simulados** y así se dice en pantalla. La foto nunca sale del navegador.
+- **No romper la versión 1:** todo lo nuevo detrás de `NEXT_PUBLIC_ESCUDO_V2=1`; en `lib/escudo/contratos.ts` solo se **agregan** códigos de error; no editar las pruebas existentes; cambios mínimos en archivos v1 (solo los enganches de la sección 3 del plan).
+- **Nunca dinero real ni datos reales.** El SII (inicio de actividades, certificado de cumplimiento) y la verificación de identidad son **simulados** y así se dice en pantalla. **Nunca llames al SII real.** La foto nunca sale del navegador.
+- **Clave de la plataforma:** `ESCUDO_ADMIN_CLAVE` ya está en el `.env.local` de José (generada al azar). Para probar en el navegador, léela del archivo sin mostrarla en pantalla. Nunca la escribas en código, commits, estado ni mensajes. En las pruebas automáticas usa un valor de prueba propio.
 - **Claves solo en `.env.local`.** Nunca en código, commits, estado ni mensajes.
 - Si algo se traba **más de 20 minutos**, usa el Plan B del plan (sección 5), anótalo en el estado y sigue.
 - No toques ni subas la carpeta `entregables/`.
@@ -40,5 +41,5 @@ Toma la **primera parte sin marcar** en `plan-v2/estado.md` y haz este ciclo:
 - Al final, prueba también con `NEXT_PUBLIC_ESCUDO_V2` apagado: la versión 1 debe verse y funcionar igual.
 
 ## 5. Cuándo terminar
-La meta está cumplida cuando **las 7 partes** están marcadas en `plan-v2/estado.md`, `npm test` y `npm run build` pasan, la rama está subida, el estado dice **LISTO PARA REVISAR** y el pull request (en borrador) tiene la descripción al día.
+La meta está cumplida cuando **las 8 partes (0 a 7)** están marcadas en `plan-v2/estado.md`, `npm test` y `npm run build` pasan, la rama está subida, el estado dice **LISTO PARA REVISAR** y el pull request (en borrador) tiene la descripción al día.
 Entonces dile a José: "La v2 está lista en el pull request #1 (en borrador). Revísala y dime si la unimos a `main`".

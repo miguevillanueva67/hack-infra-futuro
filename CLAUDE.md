@@ -22,7 +22,7 @@ Desde el 2026-12-06 construimos el **Escudo de Pago Protegido** (track 03, Finte
 - Ayudantes en `.claude/agents/`: `lector` (Haiku, leer), `arquitecto` (Opus, razonar y revisar), `constructor` (Sonnet, construir), `probador` (Sonnet, probar).
 - Nunca dinero real ni datos reales de personas: modo `simulado` o sandbox de Payku, con datos ficticios.
 
-## Versión 2 en curso: Modo Pyme ("plan v2")
+## Versión 2 en curso: Modo Pyme y cumplimiento SII ("plan v2")
 En la rama `v2/nivel-2`, en esta misma carpeta. La trabaja José solo, como su propio orquestador, y queda en el pull request en borrador #1 hasta que él decida unirla.
 - Si alguien dice **"seguir plan v2"** (también `/goal seguir plan v2`), usa la skill `seguir-plan-v2`. Plan en `plan-v2/PLAN.md`; avance en `plan-v2/estado.md`.
 - Todo lo nuevo va detrás de `NEXT_PUBLIC_ESCUDO_V2=1`: apagado, la app es la versión 1. Nunca subir a `main` sin que José lo pida.
