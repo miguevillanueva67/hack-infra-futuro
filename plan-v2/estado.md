@@ -3,7 +3,7 @@
 **Rama:** `v2/nivel-2` · **Carpeta:** `C:\hack-infra-futuro` · **Persona:** José (jjrv32)
 **Pull request:** #1 (en borrador) · **Última actualización:** 2026-12-06
 
-**Situación:** LISTO PARA REVISAR
+**Situación:** BLOQUEADO
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA REVISAR -->
 
 ## Partes
@@ -17,7 +17,7 @@
 - [x] Parte 7 · Prueba final y entrega
 
 ### Fase 2 · Mejoras de la auditoría (aprobadas 2026-12-06; nota 6,9 → meta ≈ 7,9)
-- [x] Parte 8 · Payku sandbox real (Plan B: preparada y en modo simulado; **falta la prueba real con claves**)
+- [ ] Parte 8 · Payku sandbox real (preparada; **falta la prueba real**: esperando las claves de José o su aprobación del Plan B)
 - [x] Parte 9 · Antifraude (link falso, triangulación, operaciones sospechosas)
 
 ## Hecho
@@ -33,7 +33,7 @@
 - Parte 8 (Plan B): modo híbrido `lib/escudo/pagos/hibrido.ts` (cobro real por Payku, retención y depósito simulados) con `ESCUDO_PAYKU_RETENCION=simulada|payku`, indicador "Cobro / Retención" en pantalla, ids del cobro, la liberación y el depósito en el historial, y pruebas (`hibrido.test.ts`). El cliente Payku sandbox ya existía (`payku.ts`, probado con fetch simulado).
 
 ## En curso
-- LISTO PARA REVISAR · José revisa el pull request #1. Pendiente opcional: prueba real de Payku cuando haya claves (ver "Decisiones y Plan B usados").
+- Parte 8 · esperando que José pegue las claves de Payku sandbox en `.env.local` (o que apruebe cerrar en modo simulado).
 
 ## Bloqueos
 - Prueba real de Payku: faltan las claves del sandbox en `.env.local` (las pega José) y confirmar en el stand si la cuenta tiene escrow.
@@ -53,5 +53,5 @@
 - Versión 1 con interruptor apagado: probada en la parte 7 (v1 igual, rutas v2 en 404)
 
 ## Decisiones y Plan B usados
-- 2026-12-06 · **Parte 8 con Plan B:** no hubo claves del sandbox de Payku durante el /goal, así que la parte 8 se marca con lo preparado y la demo sigue en modo simulado (decirlo con honestidad en el pitch). **Para hacer la prueba real cuando haya claves:** (1) José pega `PAYKU_PUBLIC_TOKEN` y `PAYKU_PRIVATE_TOKEN` en `.env.local`; (2) `$env:ESCUDO_PRUEBA_SANDBOX=1; npx vitest run lib/escudo/pagos/sandbox.test.ts`; (3) José paga el cobro de $1.000 en la página de Payku con los datos de prueba de `DOCS-PAYKU.md`; (4) `ESCUDO_PAYKU_MODO=sandbox` en `.env.local` y venta completa en el navegador; (5) si Payku confirma escrow, `ESCUDO_PAYKU_RETENCION=payku`.
+- 2026-12-06 · **Parte 8, Plan B propuesto (NO aprobado aún por José):** no hubo claves del sandbox de Payku durante el /goal, así que la parte 8 se marca con lo preparado y la demo sigue en modo simulado (decirlo con honestidad en el pitch). **Para hacer la prueba real cuando haya claves:** (1) José pega `PAYKU_PUBLIC_TOKEN` y `PAYKU_PRIVATE_TOKEN` en `.env.local`; (2) `$env:ESCUDO_PRUEBA_SANDBOX=1; npx vitest run lib/escudo/pagos/sandbox.test.ts`; (3) José paga el cobro de $1.000 en la página de Payku con los datos de prueba de `DOCS-PAYKU.md`; (4) `ESCUDO_PAYKU_MODO=sandbox` en `.env.local` y venta completa en el navegador; (5) si Payku confirma escrow, `ESCUDO_PAYKU_RETENCION=payku`.
 - 2026-12-06 · Parte 9: la clave de un link no se bloquea por intentos (tiene 192 bits y bloquearla dejaría que un tercero deje sin acceso al dueño); solo se cuenta en memoria. El verificador público no muestra la frase, solo dice si coincide.
