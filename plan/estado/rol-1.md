@@ -2,7 +2,7 @@
 
 **Rama:** `escudo/pagos` · **Persona:** Miguel · **Última actualización:** 2026-12-06 02:22
 
-**Situación:** LISTO PARA INTEGRAR (modo simulado). El sandbox real queda fuera por ahora (decisión de Miguel, 02:20): la demo va 100 % en simulado.
+**Situación:** LISTO PARA INTEGRAR (modo simulado). Sandbox real probado y funcionando salvo escrow (la cuenta no lo tiene). La demo puede ir en simulado (seguro) o en sandbox para el cobro y el pago al vendedor.
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA INTEGRAR · LISTO PARA DEMO -->
 
 ## Hecho

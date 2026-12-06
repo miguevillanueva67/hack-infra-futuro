@@ -126,8 +126,19 @@ export function crearProveedorPayku(config: ConfigPayku = configDesdeEntorno()):
     },
 
     async liberarRetencion(pagoIds) {
-      // Solo funciona en cuentas "escrow" autorizadas por Payku.
-      const r = await llamar("POST", "/api/escrow", { transactions: pagoIds });
+      // Solo funciona en cuentas "escrow" autorizadas por Payku. Nuestra cuenta sandbox NO lo es
+      // (probado 2026-12-06: "your account is not escrow"). Plan B del rol: no hacer nada y seguir;
+      // en sandbox el cobro se liquida solo y el pago al vendedor sale del wallet.
+      let r: Record<string, unknown>;
+      try {
+        r = await llamar("POST", "/api/escrow", { transactions: pagoIds });
+      } catch (e) {
+        if (e instanceof ErrorEscudo && /not escrow/i.test(e.message)) {
+          console.warn("[escudo/pagos] La cuenta Payku sandbox no tiene escrow: liberarRetencion no hace nada.");
+          return;
+        }
+        throw e;
+      }
       const lista = Array.isArray(r.transactions) ? (r.transactions as { status?: string }[]) : [];
       if (lista.some((t) => t.status === "not found")) {
         throw new ErrorEscudo("PROVEEDOR_FALLO", "Payku no encontró el cobro para liberar la retención.");
