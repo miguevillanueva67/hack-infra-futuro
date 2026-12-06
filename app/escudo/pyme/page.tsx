@@ -9,12 +9,12 @@ import { v2Activa } from "@/lib/escudo/v2/interruptor";
 type Props = PageProps<"/escudo/pyme">;
 
 async function Contenido({ searchParams }: Props) {
-  if (!v2Activa()) notFound();
   const { codigo, k } = await searchParams;
   return <AsistentePyme codigo={typeof codigo === "string" ? codigo : ""} k={typeof k === "string" ? k : ""} />;
 }
 
 export default function PaginaPyme(props: Props) {
+  if (!v2Activa()) notFound();
   return (
     <Suspense fallback={<Cargando />}>
       <Contenido {...props} />

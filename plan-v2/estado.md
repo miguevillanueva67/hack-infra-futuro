@@ -3,7 +3,7 @@
 **Rama:** `v2/nivel-2` · **Carpeta:** `C:\hack-infra-futuro` · **Persona:** José (jjrv32)
 **Pull request:** #1 (en borrador) · **Última actualización:** 2026-12-06
 
-**Situación:** TRABAJANDO
+**Situación:** LISTO PARA REVISAR
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA REVISAR -->
 
 ## Partes
@@ -14,7 +14,7 @@
 - [x] Parte 4 · Pantallas del vendedor (casilla de declaración y Modo Pyme)
 - [x] Parte 5 · Mis ventas (conciliación)
 - [x] Parte 6 · Informe de la plataforma al SII
-- [ ] Parte 7 · Prueba final y entrega
+- [x] Parte 7 · Prueba final y entrega
 
 ## Hecho
 - Parte 0: `contratos-v2.ts` (perfil, declaración, Pyme, cumplimiento, resúmenes, rutas), 5 errores nuevos agregados a `contratos.ts` (sin cambiar los existentes) con sus mensajes, `v2/interruptor.ts`, `v2/vendedores.ts` (archivo `.data/vendedores.json`) y sus pruebas. Variables nuevas en `.env.example`.
@@ -24,14 +24,16 @@
 - Parte 4: casilla de declaración y uso del mes en la venta, botón Pasar a Modo Pyme y asistente /escudo/pyme (datos, situación tributaria y cámara simulados; la foto no sale del navegador).
 - Parte 5: página /escudo/ventas (nivel, declaración o situación tributaria, uso del mes, totales, órdenes con marca de anticipo de IVA y Descargar CSV) y enlace Mis ventas bajo el comprobante.
 - Parte 6: informes.ts (informe anual, nómina RUT;DV y usuarios, con pruebas), rutas /api/escudo/v2/plataforma/* y página /escudo/plataforma. La clave se escribe en la página y viaja en el encabezado x-clave-plataforma, no en la dirección web (para que no quede en registros).
+- Parte 7: prueba final pruebas/v2-modo-pyme.test.ts (Nivel 1 → techo → Pyme, Pyme no al día con anticipo de IVA, informes cuadran); navegador con la v2 encendida y apagada; con la v2 apagada /escudo/pyme, /escudo/ventas y /escudo/plataforma dan 404 (se corrigió: antes daban 200).
 
 ## En curso
-- Parte 7 · Prueba final y entrega
+- LISTO PARA REVISAR · José revisa el pull request #1 y decide si se une a main
 
 ## Bloqueos
 -
 
 ## Última prueba
+- Parte 7: 2026-12-06 03:50 · 78 pruebas OK + 1 omitida, eslint limpio, build OK; v2 encendida: declaración, asistente Pyme, Mis ventas y plataforma OK; v2 apagada: v1 igual y rutas v2 en 404.
 - Parte 6: 2026-12-06 03:41 · 75 pruebas OK + 1 omitida, build OK; en modo producción: sin clave → Acceso solo para la plataforma; con clave → informes y CSV.
 - Parte 5: 2026-12-06 03:37 · 72 pruebas OK + 1 omitida, build OK; navegador: Mis ventas se ve en celular y el CSV descarga.
 - Parte 4: 2026-12-06 03:33 · 72 pruebas OK + 1 omitida, build OK; navegador: asistente completo hasta Ya eres Pyme y la venta muestra sin límite.
