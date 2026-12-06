@@ -36,7 +36,9 @@ Orden: **1 → 2 → 3** (el Rol 4 ya está en `main`). Para cada rama:
 6. Subir `main` y avisar a todos: "`git merge origin/main` en tu rama".
 7. Enlazar la página principal (`app/page.tsx`) a `/escudo`.
 
-## Fase 3 · Payku real y pulido (06:30–07:30)
+## Fase 3 · Payku real y pulido (06:30–07:30) · ✅ HECHA (07:15)
+Resultado: Miguel (05:33) y Renato (07:15) probaron el sandbox: bancos, cobro con `payer_rut`, pago en la pasarela y pago al vendedor firmado funcionan; **escrow no habilitado** en la cuenta → modo híbrido (`ESCUDO_PAYKU_RETENCION=simulada`). Integrados en `main` a las 07:20 (107 pruebas OK). La v2 de José entró a `main` a las 04:23 (la unió él).
+
 - **Payku sandbox lo hace Renato** (antes Miguel), en su rama `escudo/ordenes`. Si Renato consiguió el sandbox: probar `ESCUDO_PAYKU_MODO=sandbox` en este computador. Si algo falla en 20 minutos, la demo queda en `simulado` (y se dice con honestidad: "integración con Payku probada en sandbox hasta el cobro").
 - Los roles siguen en sus ramas con arreglos chicos; se integran cada 30 minutos.
 
