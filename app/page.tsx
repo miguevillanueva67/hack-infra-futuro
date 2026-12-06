@@ -1,82 +1,78 @@
+// Portada: qué es el Escudo, crear cuenta y los dos caminos (pagar o asesorarte).
 import Link from "next/link";
-import { LogoEscudo } from "@/components/escudo/Logo";
+import { Marco } from "@/components/escudo/inicio/Marco";
 
-const PASOS = [
-  ["💸", "Pagas protegido", "La plata queda retenida en Payku, no en manos del vendedor."],
-  ["🤝", "Te juntas y revisas", "Ves el producto en persona antes de soltar un peso."],
-  ["📱", "Muestras tu QR", "El vendedor lo escanea y recibe su plata."],
+const CAMINOS = [
+  { icono: "🛡️", titulo: "Pagar protegido", texto: "Compras por WhatsApp o Instagram. La plata queda retenida hasta que tengas el producto en la mano." },
+  { icono: "🧭", titulo: "Asesorarte con tu copiloto", texto: "Un chat con IA que mira tus ventas reales y te explica IVA, fechas y pasos con el SII. También por voz." },
 ];
 
-const ESCUDOS = [
-  "Solo tu RUT puede pagar (sin cuentas mula)",
-  "La plata llega solo a una cuenta del vendedor",
-  "Frase de seguridad contra links falsos",
-  "Modo Pyme con cumplimiento SII",
+const PILARES = [
+  ["🔒", "Plata retenida", "Nadie recibe nada hasta que escanea el QR de entrega."],
+  ["🧾", "Cumplimiento SII", "Modo Pyme con revisión tributaria simulada."],
+  ["🤖", "Listo para agentes", "Todo disponible por MCP para asistentes de IA."],
 ];
 
-export default function Home() {
+export default function Portada() {
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
-      <section className="relative overflow-hidden rounded-b-[40px] bg-gradient-to-br from-indigo-600 via-indigo-600 to-violet-600 px-6 pb-14 pt-8 text-white">
-        <div aria-hidden className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
-        <div aria-hidden className="absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-violet-400/30 blur-2xl" />
-        <div className="relative mx-auto max-w-md">
-          <div className="flex items-center gap-2.5 text-lg font-bold">
-            <LogoEscudo />
-            Escudo de Pago
-          </div>
-          <h1 className="mt-10 text-4xl font-bold leading-[1.1] tracking-tight">Te pago, pero protegido.</h1>
-          <p className="mt-4 text-lg leading-relaxed text-indigo-100">
-            Compras por WhatsApp o Instagram y te juntas en persona. La plata queda retenida hasta que tengas el producto en la mano.
+    <Marco
+      accion={
+        <Link href="/cuenta" className="rounded-full bg-white/15 px-4 py-1.5 text-sm font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/25">
+          Crear cuenta
+        </Link>
+      }
+    >
+      <section className="grid items-center gap-10 pb-14 pt-14 text-white lg:grid-cols-[1.1fr_0.9fr] md:pt-20">
+        <div>
+          <p className="mb-4 inline-block rounded-full bg-white/15 px-3 py-1 text-xs font-semibold uppercase tracking-wider ring-1 ring-white/25">
+            Gobierno listo para agentes · Fintech
           </p>
-          <Link
-            href="/escudo"
-            className="mt-8 block rounded-2xl bg-white px-4 py-4 text-center text-lg font-semibold text-indigo-700 shadow-xl shadow-indigo-900/20 transition hover:bg-indigo-50 active:scale-[0.98]"
-          >
-            Crear un pago protegido
-          </Link>
-          <Link href="/escudo/verificar" className="mt-3 block text-center text-sm font-medium text-indigo-100 underline-offset-4 hover:underline">
-            ¿Te mandaron un link? Verifícalo aquí
-          </Link>
+          <h1 className="text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl lg:text-6xl">Te pago, pero protegido.</h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-indigo-100">
+            Compra y vende entre personas sin miedo a las estafas. Y si vendes seguido, tu copiloto te dice qué te toca con el SII, cuánto y cuándo.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Link
+              href="/cuenta"
+              className="rounded-2xl bg-white px-6 py-4 text-center text-lg font-semibold text-indigo-700 shadow-xl shadow-indigo-950/25 transition hover:bg-indigo-50 active:scale-[0.98]"
+            >
+              Crear mi cuenta
+            </Link>
+            <Link
+              href="/inicio"
+              className="rounded-2xl bg-white/10 px-6 py-4 text-center text-lg font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/20 active:scale-[0.98]"
+            >
+              Probar la demo
+            </Link>
+          </div>
+        </div>
+
+        <div className="min-w-0 space-y-3">
+          {CAMINOS.map((c) => (
+            <div key={c.titulo} className="rounded-3xl bg-white/95 p-5 text-slate-900 shadow-2xl shadow-indigo-950/20 ring-1 ring-white/60 backdrop-blur">
+              <div className="flex items-start gap-4">
+                <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-2xl">
+                  {c.icono}
+                </span>
+                <div>
+                  <p className="text-lg font-bold">{c.titulo}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{c.texto}</p>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      <main className="relative mx-auto -mt-8 w-full max-w-md flex-1 space-y-4 px-4 pb-10">
-        <section className="rounded-3xl bg-white p-5 shadow-[0_8px_24px_-12px_rgba(79,70,229,0.25)] ring-1 ring-slate-200/70">
-          <p className="mb-4 text-sm font-semibold uppercase tracking-wide text-indigo-700">Así funciona</p>
-          <ol className="space-y-4">
-            {PASOS.map(([icono, titulo, texto]) => (
-              <li key={titulo} className="flex gap-3">
-                <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-xl">
-                  {icono}
-                </span>
-                <div>
-                  <p className="font-semibold text-slate-900">{titulo}</p>
-                  <p className="text-sm leading-relaxed text-slate-600">{texto}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="rounded-3xl bg-white p-5 ring-1 ring-slate-200/70">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-wide text-indigo-700">Protegido contra estafas</p>
-          <ul className="space-y-2.5">
-            {ESCUDOS.map((t) => (
-              <li key={t} className="flex items-start gap-2.5 text-slate-700">
-                <span aria-hidden className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs text-emerald-700">
-                  ✓
-                </span>
-                {t}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <p className="pt-2 text-center text-xs text-slate-400">
-          Opera sobre Payku · Demo de Hack Infra Futuro 2026 · plata simulada y datos ficticios
-        </p>
-      </main>
-    </div>
+      <section className="grid gap-4 sm:grid-cols-3">
+        {PILARES.map(([icono, titulo, texto]) => (
+          <div key={titulo} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200/70">
+            <span aria-hidden className="text-2xl">{icono}</span>
+            <p className="mt-2 font-semibold text-slate-900">{titulo}</p>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">{texto}</p>
+          </div>
+        ))}
+      </section>
+    </Marco>
   );
 }
