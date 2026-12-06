@@ -27,6 +27,11 @@ Desde el 2026-12-06 la v2 está en `main` (pull request #1) y es **la única ver
 - Plan e historia en `plan-v2/PLAN.md` y `plan-v2/estado.md`; skill `seguir-plan-v2`.
 - Pendiente: la prueba real con Payku sandbox (parte 8). Las claves de Payku las pega José en `.env.local`; Claude nunca las escribe ni las muestra. Mientras tanto, la demo usa el cobro simulado.
 
+## Copiloto Pyme (desde el 2026-12-06)
+Chat con IA que acompaña al vendedor del Modo Pyme. Plan en `notas/Copiloto Pyme (propuesta).md`; acuerdo técnico en `lib/escudo/copiloto/contratos.ts`.
+- Si alguien dice **"/goal soy <nombre>"** (José, Miguel, Renato o Clemente), usa la skill `seguir-copiloto`. Reparto: Renato → datos, Miguel → cerebro (Mistral), Clemente → voz (ElevenLabs), José → pantallas e integración.
+- En una rama `copiloto/*` nunca se sube a `main`: solo José integra, con su aprobación.
+
 ## Qué hay en el proyecto
 - `app/api/mcp/route.ts`: nuestro servidor MCP. Herramientas: `buscar_web`, `leer_pagina` (Firecrawl) y `consultar_croma` (pendiente).
 - `app/page.tsx`: página principal.

@@ -120,15 +120,11 @@ Lo que se ve. Además, José es quien junta todo en `main`.
 
 **Si falta tiempo, se corta en este orden:** primero la voz a texto (queda solo escuchar), luego el calendario y por último la ruta. El chat con las respuestas preparadas no se corta nunca.
 
-### Texto para el /goal de cada persona
-Cada uno lo escribe en **su** computador, después de que José suba el paso 0:
+### Cómo parte cada uno
+Primero `git pull` en `main`. Después, en Claude Code, escribe solo:
 
-> **Renato:** /goal Copiloto Pyme, Rol A (Datos y cálculos) según `notas/Copiloto Pyme (propuesta).md`. Rama `copiloto/datos`. Solo mis archivos, respetando `lib/escudo/copiloto/contratos.ts`. Pruebas y build en verde. Push solo a mi rama, nunca a main.
+> /goal soy Renato · /goal soy Miguel · /goal soy Clemente · /goal soy José
 
-> **Miguel:** /goal Copiloto Pyme, Rol B (Cerebro con Mistral) según `notas/Copiloto Pyme (propuesta).md`. Rama `copiloto/cerebro`. Solo mis archivos, respetando `lib/escudo/copiloto/contratos.ts`. Modo sin clave obligatorio. Nunca mandar RUT, nombres ni cuentas a Mistral. Pruebas y build en verde. Push solo a mi rama, nunca a main.
-
-> **Clemente:** /goal Copiloto Pyme, Rol C (Voz con ElevenLabs) según `notas/Copiloto Pyme (propuesta).md`. Rama `copiloto/voz`. Solo mis archivos, respetando `lib/escudo/copiloto/contratos.ts`. Modo sin clave con la voz del navegador. Pruebas y build en verde. Push solo a mi rama, nunca a main.
-
-> **José:** /goal Copiloto Pyme, Rol D (Pantallas e integración) según `notas/Copiloto Pyme (propuesta).md`. Primero el paso 0 (contrato y cliente falso) en main; después mis pantallas en `copiloto/pantallas`. A las 11:15, integrar las 4 ramas en main con pruebas y build en verde.
+La skill `seguir-copiloto` ya sabe qué rol, rama y archivos le tocan a cada uno.
 
 **Reglas para todos:** las claves solo en `.env.local` (nunca en código, notas ni commits), solo datos ficticios, y si algo se traba más de 20 minutos se usa el modo sin clave.
