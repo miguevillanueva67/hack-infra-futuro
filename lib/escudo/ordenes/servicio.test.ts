@@ -310,5 +310,7 @@ describe("Otras reglas", () => {
     expect(resumirCuenta({ ...cuentaVendedor, codigoBanco: "001", tipo: 1, numero: "0011223344" })).toBe(
       "Banco de Chile · Cuenta Corriente ····3344",
     );
+    // Payku sandbox entrega códigos de 4 dígitos.
+    expect(resumirCuenta({ ...cuentaVendedor, codigoBanco: "0012" })).toBe("BancoEstado · CuentaRUT ····5432");
   });
 });
