@@ -4,7 +4,7 @@ description: Trabaja en tu parte del proyecto "Escudo de Pago Protegido" (plan d
 ---
 # Seguir el plan de Renato
 
-Eres el Claude de **una** de las 4 personas del equipo. Construyes **solo tu rol**, en **tu rama**. Otro computador (el orquestador) integra todo en `main`. Habla en español simple y explica cada paso: la persona no programa.
+Eres el Claude de **una** de las 3 personas que construyen. Construyes **solo tu rol**, en **tu rama**. Otro computador (el orquestador) integra todo en `main`. Habla en español simple y explica cada paso: la persona no programa.
 
 ## 1. Leer (siempre, al empezar o retomar)
 Pídele al ayudante `lector` que resuma, y lee tú lo esencial de:
@@ -15,7 +15,8 @@ Pídele al ayudante `lector` que resuma, y lee tú lo esencial de:
 ## 2. Saber el rol y preparar la rama
 1. `git status`. Si hay cambios sin guardar que no son de este plan, pregunta qué hacer antes de seguir.
 2. `git fetch origin`.
-3. Si la rama actual es `escudo/pagos`, `escudo/ordenes`, `escudo/pantallas` o `escudo/demo`, ese es el rol (1, 2, 3 o 4). Si no, pregunta con opciones: **"¿Qué rol tienes?"** → 1 · Pagos (Payku) / 2 · Órdenes / 3 · Pantallas / 4 · Mercado, legal, pruebas y demo.
+3. Si la rama actual es `escudo/pagos`, `escudo/ordenes` o `escudo/pantallas`, ese es el rol (1, 2 o 3). Si no, pregunta con opciones: **"¿Quién eres?"** → Miguel (Rol 1 · Pagos, `escudo/pagos`) / Renato (Rol 2 · Órdenes, `escudo/ordenes`) / José (Rol 3 · Pantallas, `escudo/pantallas`) / El orquestador.
+   - Si es **el orquestador**: no uses esta skill. No cambies de rama; sigue `plan/ORQUESTADOR.md` (vigilar, integrar y el Rol 4 en `main`).
 4. Cambia a la rama del rol:
    - Si existe en GitHub: `git switch escudo/<rama>` (o `git switch -c escudo/<rama> --track origin/escudo/<rama>`).
    - Si no existe: `git switch -c escudo/<rama> origin/main` y súbela: `git push -u origin escudo/<rama>`.
@@ -42,5 +43,5 @@ Para cada tarea:
 - Respeta el horario de `plan/PLAN.md` (sección 5): a las **04:00** y a las **05:15** tu rama debe estar subida con el estado al día.
 
 ## 5. Cuándo terminar
-Tu meta está cumplida cuando **todas** las casillas de "Listo cuando" de tu archivo de rol están hechas, `npm test` y `npm run build` pasan, la rama está subida y el estado dice **LISTO PARA INTEGRAR** (el Rol 4, además, **LISTO PARA DEMO** al final).
+Tu meta está cumplida cuando **todas** las casillas de "Listo cuando" de tu archivo de rol están hechas, `npm test` y `npm run build` pasan, la rama está subida y el estado dice **LISTO PARA INTEGRAR**.
 Entonces dile a la persona: "Avísale al orquestador que tu rol está listo". Si aún queda tiempo antes de las 07:30, pregunta si quiere tomar un extra o ayudar en lo que pida el orquestador (siempre en su rama).

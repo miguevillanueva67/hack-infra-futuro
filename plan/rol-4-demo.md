@@ -1,6 +1,6 @@
 # Rol 4 · Mercado, legal, pruebas y demo
 
-**Rama:** `escudo/demo` · **Estado:** `plan/estado/rol-4.md`
+**Lo hace:** el orquestador, en `main` (sin rama propia: es el único que sube a `main`) · **Estado:** `plan/estado/rol-4.md`
 **Tus archivos:** `docs/escudo/**`, `pruebas/**`
 Eres quien asegura que **ganamos con lo que se construye**: que la diferencia con la competencia se entienda, que no digamos nada ilegal o falso, y que la demo funcione frente al jurado.
 
@@ -53,4 +53,4 @@ Resultado: una lista de **frases que sí podemos decir** en el pitch y frases pr
 - [ ] `docs/escudo/mercado.md` y `docs/escudo/legal.md` completos y con fuentes.
 - [ ] `pruebas/datos-prueba.ts` y `pruebas/flujo-completo.test.ts` escritos (activados tras la integración).
 - [ ] Guion, pitch, ficha y video listos.
-- [ ] Rama subida; estado en **LISTO PARA INTEGRAR** (A, B y C) y luego **LISTO PARA DEMO** (D).
+- [ ] Todo subido a `main` con `npm test` y `npm run build` en verde; estado en **LISTO PARA DEMO**.

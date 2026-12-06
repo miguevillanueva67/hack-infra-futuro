@@ -41,14 +41,14 @@ El Rol 4 confirma con entrevistas reales si esto le importa a la gente.
 
 ## 4. Los 4 roles
 
-Cada rol trabaja en **su propia rama** y **solo en sus archivos**. Así nadie pisa a nadie.
+Somos 4: **3 construyen** (Roles 1, 2 y 3, cada uno en **su propia rama** y **solo en sus archivos**, así nadie pisa a nadie) y **1 orquesta** y además hace el Rol 4, que es casi todo trabajo de personas (entrevistas, revisión legal, guion y pitch), directamente en `main`.
 
-| Rol | Rama | Qué construye | Sus archivos (solo estos) |
-|---|---|---|---|
-| **1 · Pagos (Payku)** | `escudo/pagos` | Conexión con Payku (sandbox) y un **simulador** de Payku | `lib/escudo/pagos/**`, `app/escudo/simulador/**`, `app/api/escudo/simulador/**` |
-| **2 · Órdenes (el cerebro)** | `escudo/ordenes` | Reglas del negocio, máquina de estados, guardar órdenes, QR, límite C2C/Pyme y la API | `lib/escudo/ordenes/**`, `app/api/escudo/ordenes/**`, `app/api/escudo/bancos/**` |
-| **3 · Pantallas** | `escudo/pantallas` | Las 4 pantallas en tamaño celular, el QR y el mensaje para WhatsApp | `app/escudo/page.tsx`, `app/escudo/c/**`, `app/escudo/v/**`, `app/escudo/layout.tsx`, `components/escudo/**`, `lib/escudo/cliente/**` |
-| **4 · Mercado, legal, pruebas y demo** | `escudo/demo` | Investigación de mercado, revisión legal, pruebas del flujo completo, guion de demo y pitch | `docs/escudo/**`, `pruebas/**` |
+| Rol | Persona | Rama | Qué construye | Sus archivos (solo estos) |
+|---|---|---|---|---|
+| **1 · Pagos (Payku)** | Miguel | `escudo/pagos` | Conexión con Payku (sandbox) y un **simulador** de Payku | `lib/escudo/pagos/**`, `app/escudo/simulador/**`, `app/api/escudo/simulador/**` |
+| **2 · Órdenes (el cerebro)** | Renato (pipengo) | `escudo/ordenes` | Reglas del negocio, máquina de estados, guardar órdenes, QR, límite C2C/Pyme y la API | `lib/escudo/ordenes/**`, `app/api/escudo/ordenes/**`, `app/api/escudo/bancos/**` |
+| **3 · Pantallas** | José (jjrv32) | `escudo/pantallas` | Las 4 pantallas en tamaño celular, el QR y el mensaje para WhatsApp | `app/escudo/page.tsx`, `app/escudo/c/**`, `app/escudo/v/**`, `app/escudo/layout.tsx`, `components/escudo/**`, `lib/escudo/cliente/**` |
+| **4 · Mercado, legal, pruebas y demo** | El orquestador | `main` (sin rama propia) | Investigación de mercado, revisión legal, pruebas del flujo completo, guion de demo y pitch | `docs/escudo/**`, `pruebas/**` |
 
 **Archivos que solo toca el orquestador:** `lib/escudo/contratos.ts`, `lib/escudo/rut.ts`, `package.json`, `package-lock.json`, `CLAUDE.md`, `.claude/**`, `plan/PLAN.md`, `plan/ORQUESTADOR.md`, `plan/rol-*.md`, `notas/**`, `app/page.tsx`, `app/api/mcp/**`.
 **Cada rol solo edita su propio** `plan/estado/rol-N.md`.
@@ -62,8 +62,8 @@ Cada rol trabaja en **su propia rama** y **solo en sus archivos**. Así nadie pi
 | hasta 02:30 | **0 · Base** | Orquestador | Plan, contratos y librerías en `main` |
 | 02:30–02:45 | Arranque | Los 4 | Cada uno: "trae los últimos cambios" y `/goal seguir plan renato` |
 | 02:45–05:15 | **1 · Construcción** | Los 4, en paralelo | Cada pieza funcionando sola, con pruebas |
-| **04:00** | Punto de control 1 | Los 4 | Rama subida y estado al día |
-| **05:15** | Punto de control 2 | Los 4 | Estado en **LISTO PARA INTEGRAR** |
+| **04:00** | Punto de control 1 | Roles 1, 2 y 3 (y el orquestador revisa) | Rama subida y estado al día |
+| **05:15** | Punto de control 2 | Roles 1, 2 y 3 | Estado en **LISTO PARA INTEGRAR** |
 | 05:15–06:30 | **2 · Integración** | Orquestador (los demás arreglan lo que pida) | Flujo completo en `main`, en modo simulado |
 | 06:30–07:30 | **3 · Payku real y pulido** | Rol 1 + orquestador; Rol 3 pule; Rol 4 prueba | Sandbox de Payku si está disponible |
 | **07:30** | **Código congelado** | Todos | Solo se arreglan errores |

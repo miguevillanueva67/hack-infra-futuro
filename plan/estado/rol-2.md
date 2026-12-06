@@ -1,6 +1,6 @@
 # Estado · Rol 2 · Órdenes (el cerebro)
 
-**Rama:** `escudo/ordenes` · **Persona:** (escribe tu nombre) · **Última actualización:** (hora)
+**Rama:** `escudo/ordenes` · **Persona:** Renato (pipengo) · **Última actualización:** (hora)
 
 **Situación:** SIN EMPEZAR
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA INTEGRAR · LISTO PARA DEMO -->

@@ -1,12 +1,14 @@
 # Computador orquestador
 
-Un solo computador (y su sesión de Claude Code) coordina. **No construye las piezas**: prepara la base, vigila, integra y lleva la demo. Es el único que sube a `main`.
+Un solo computador (y su sesión de Claude Code) coordina. **No construye las piezas de código** (Roles 1, 2 y 3): prepara la base, vigila, integra y **hace el Rol 4** (mercado, legal, pruebas del flujo completo y demo) directamente en `main`. Es el único que sube a `main`.
+
+**Reparto:** Rol 1 Pagos → Miguel · Rol 2 Órdenes → Renato (pipengo) · Rol 3 Pantallas → José (jjrv32) · Rol 4 Demo → el orquestador.
 
 ## Fase 0 · Base (hasta 02:30)
 - [x] Plan (`plan/`), contratos (`lib/escudo/contratos.ts`), RUT (`lib/escudo/rut.ts`) y pruebas comunes.
 - [x] Librerías instaladas: `qrcode`, `html5-qrcode`, `vitest`, `@types/qrcode`; script `npm test`.
 - [x] Skill `seguir-plan-renato`, ayudantes en `.claude/agents/`, reglas en `CLAUDE.md` y en las skills `publicar` y `sincronizar-notas`.
-- [ ] Subir todo a `main` y avisar al equipo: "trae los últimos cambios" y luego `/goal seguir plan renato`.
+- [x] Subir todo a `main` y avisar al equipo: "trae los últimos cambios" y luego `/goal seguir plan renato`.
 
 ## Fase 1 · Vigilar (02:45–05:15)
 Cada 30 a 45 minutos, pedirle a Claude en esta sesión: **"revisa las ramas del plan renato"**. Claude debe:
@@ -16,15 +18,19 @@ Cada 30 a 45 minutos, pedirle a Claude en esta sesión: **"revisa las ramas del 
 4. Atender los pedidos: librerías nuevas o cambios de contrato se hacen en `main` y se avisa al rol que haga `git merge origin/main`.
 5. Si un rol lleva más de 45 minutos sin subir nada, avisar a la persona.
 
-Ramas: `escudo/pagos` (Rol 1), `escudo/ordenes` (Rol 2), `escudo/pantallas` (Rol 3), `escudo/demo` (Rol 4).
+**Entre revisiones, el Rol 4** (pedirle a Claude: **"sigue con el Rol 4"**): las tareas de `plan/rol-4-demo.md` en orden, en `main`, usando los ayudantes (`lector`, `arquitecto` para lo legal, `constructor` para `pruebas/`, `probador`). Hacer commit y subir a `main` solo archivos de `docs/escudo/**`, `pruebas/**` y `plan/estado/rol-4.md`, con `npm test` y `npm run build` en verde.
+
+**Entre revisiones, el Rol 4** (pedirle a Claude: **"sigue con el Rol 4"**): las tareas de `plan/rol-4-demo.md` en orden, en `main`, usando los ayudantes (`lector`, `arquitecto` para lo legal, `constructor` para `pruebas/`, `probador`). Hacer commit y subir a `main` solo archivos de `docs/escudo/**`, `pruebas/**` y `plan/estado/rol-4.md`, con `npm test` y `npm run build` en verde.
+
+Ramas: `escudo/pagos` (Rol 1, Miguel), `escudo/ordenes` (Rol 2, Renato), `escudo/pantallas` (Rol 3, José). El Rol 4 no tiene rama: está en `main`.
 
 ## Fase 2 · Integrar (05:15–06:30)
-Orden: **1 → 2 → 3 → 4**. Para cada rama:
+Orden: **1 → 2 → 3** (el Rol 4 ya está en `main`). Para cada rama:
 1. `git merge --no-ff origin/escudo/<rama>` en `main`.
 2. `npm install` (si cambió algo), `npm test`, `npm run build`. Si falla, arreglarlo o pedírselo al rol dueño de esos archivos.
 3. Después de Rol 1 + Rol 2: en `lib/escudo/ordenes/servicio.ts`, conectar `obtenerProveedorPagos()` (el `TODO integración`).
 4. Después de Rol 3: apagar `NEXT_PUBLIC_ESCUDO_FALSO` y recorrer el flujo real en dos ventanas.
-5. Después de Rol 4: quitar `describe.skip` de `pruebas/flujo-completo.test.ts` y correr `npm test`.
+5. Con 1, 2 y 3 integrados: quitar `describe.skip` de `pruebas/flujo-completo.test.ts` y correr `npm test`.
 6. Subir `main` y avisar a todos: "`git merge origin/main` en tu rama".
 7. Enlazar la página principal (`app/page.tsx`) a `/escudo`.
 

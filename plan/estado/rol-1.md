@@ -1,6 +1,6 @@
 # Estado · Rol 1 · Pagos (Payku)
 
-**Rama:** `escudo/pagos` · **Persona:** (escribe tu nombre) · **Última actualización:** (hora)
+**Rama:** `escudo/pagos` · **Persona:** Miguel · **Última actualización:** (hora)
 
 **Situación:** SIN EMPEZAR
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA INTEGRAR · LISTO PARA DEMO -->

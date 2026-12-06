@@ -1,6 +1,6 @@
 # Estado · Rol 3 · Pantallas
 
-**Rama:** `escudo/pantallas` · **Persona:** (escribe tu nombre) · **Última actualización:** (hora)
+**Rama:** `escudo/pantallas` · **Persona:** José (jjrv32) · **Última actualización:** (hora)
 
 **Situación:** SIN EMPEZAR
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA INTEGRAR · LISTO PARA DEMO -->

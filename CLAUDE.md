@@ -16,7 +16,7 @@ Hackatón presencial de 24 h, sábado 5 y domingo 6 de diciembre de 2026, en la 
 
 ## Proyecto actual: Escudo de Pago Protegido ("plan renato")
 Desde el 2026-12-06 construimos el **Escudo de Pago Protegido** (track 03, Fintech, con Payku), según `docs/Especificacion_Proyecto_Para_Claude.pdf`.
-- Si alguien dice **"seguir plan renato"** (también como `/goal seguir plan renato`), usa la skill `seguir-plan-renato`: cada persona trabaja su rol en su rama `escudo/*`.
+- Si alguien dice **"seguir plan renato"** (también como `/goal seguir plan renato`), usa la skill `seguir-plan-renato`: cada persona trabaja su rol en su rama `escudo/*`. Reparto: Miguel → Rol 1 Pagos, Renato → Rol 2 Órdenes, José → Rol 3 Pantallas; el orquestador hace el Rol 4 en `main`.
 - El plan completo está en `plan/PLAN.md`; el acuerdo técnico, en `lib/escudo/contratos.ts`; lo que hace el computador orquestador, en `plan/ORQUESTADOR.md`.
 - **En una rama `escudo/*` nunca se sube a `main`**: solo `git push origin <rama>`. Solo el computador orquestador integra y sube a `main`.
 - Ayudantes en `.claude/agents/`: `lector` (Haiku, leer), `arquitecto` (Opus, razonar y revisar), `constructor` (Sonnet, construir), `probador` (Sonnet, probar).
