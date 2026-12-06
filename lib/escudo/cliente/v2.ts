@@ -41,7 +41,7 @@ export const escudoV2 = {
   urlCsv: (codigo: string, k: string) => `${base}/ventas/csv?${q(codigo, k)}`,
   // Antifraude
   seguridad: (codigo: string, k: string) =>
-    pedir<{ frase: string; riesgo: NivelRiesgo; identidad?: IdentidadEntrega }>(`${base}/seguridad?${q(codigo, k)}`),
+    pedir<{ frase: string; riesgo: NivelRiesgo; modoPago?: { cobro: string; retencion: string }; identidad?: IdentidadEntrega }>(`${base}/seguridad?${q(codigo, k)}`),
   noEsLaPersona: (codigo: string, k: string) => pedir<{ registrado: boolean }>(`${base}/entrega/no-es`, { codigo, k }),
   verificarLink: (texto: string, frase?: string) =>
     pedir<Verificacion & { fraseCoincide?: boolean }>(

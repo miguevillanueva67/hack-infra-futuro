@@ -214,7 +214,8 @@ export function crearServicioOrdenes(
     } catch (e) {
       throw aErrorProveedor(e);
     }
-    return repo.transicionar(orden.codigo, "SELLER_ACCEPTED", "PAYMENT_PENDING", cobro);
+    // Trazabilidad: el id del cobro en el proveedor queda en el historial.
+    return repo.transicionar(orden.codigo, "SELLER_ACCEPTED", "PAYMENT_PENDING", cobro, `Cobro creado (${proveedor.modo === "sandbox" ? "Payku sandbox" : "simulador"}): ${cobro.pagoId}`);
   }
 
   function comprobanteDe(o: Orden): Comprobante {
@@ -401,7 +402,7 @@ export function crearServicioOrdenes(
           } catch (e) {
             throw aErrorProveedor(e); // queda en QR_VERIFIED; se puede reintentar
           }
-          orden = repo.transicionar(codigo, "QR_VERIFIED", "ESCROW_RELEASED");
+          orden = repo.transicionar(codigo, "QR_VERIFIED", "ESCROW_RELEASED", {}, `Retención liberada del cobro ${orden.pagoId}`);
         }
 
         const cuenta = orden.cuentaVendedor!;
@@ -420,7 +421,7 @@ export function crearServicioOrdenes(
           }
           throw aErrorProveedor(e);
         }
-        orden = repo.transicionar(codigo, orden.estado, "PAID_OUT", { payoutId, liberadaEn: ahora().toISOString() });
+        orden = repo.transicionar(codigo, orden.estado, "PAID_OUT", { payoutId, liberadaEn: ahora().toISOString() }, `Depósito al vendedor: ${payoutId}`);
         return { orden: aPublica(orden), comprobante: comprobanteDe(orden) };
       } finally {
         enCurso.delete(codigo);

@@ -32,7 +32,7 @@
 - Parte 9: antifraude detrás del interruptor: riesgo.ts (puntaje bajo/medio/alto que solo cuenta compras pagadas, para que órdenes falsas no inflen señales), antifraude.ts (señales en .data/antifraude.json, bloqueo de QR tras 5 fallos en 15 min, RIESGO_ALTO al aceptar), frase de seguridad por orden, verificador público /escudo/verificar (no regala la frase, solo dice si coincide; límite por IP), aviso antiestafa al vendedor, confirmación de identidad antes del QR (contra triangulación; solo con plata retenida), botón de pago solo hacia Payku o el simulador, y Alertas de fraude en /escudo/plataforma. Diseño revisado por el arquitecto (7 ajustes aplicados).
 
 ## En curso
-- Parte 8 · Payku sandbox real (faltan las claves en .env.local: las pega José)
+- Parte 8 · Payku sandbox real. Listo sin claves: modo híbrido (`lib/escudo/pagos/hibrido.ts`, `ESCUDO_PAYKU_RETENCION`), indicador "Cobro / Retención" en pantalla, ids de Payku en el historial y pruebas. Falta: que José pegue `PAYKU_PUBLIC_TOKEN` y `PAYKU_PRIVATE_TOKEN` en `.env.local`, la prueba real (`sandbox.test.ts`), el pago de prueba en Payku y la venta completa con `ESCUDO_PAYKU_MODO=sandbox`.
 
 ## Bloqueos
 - Parte 8: faltan las claves del sandbox de Payku (las pega José en `.env.local`) y confirmar en el stand si la cuenta tiene escrow.

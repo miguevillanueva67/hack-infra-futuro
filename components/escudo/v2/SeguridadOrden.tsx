@@ -13,7 +13,7 @@ import { v2Activa } from "@/lib/escudo/v2/interruptor";
 import { urlPagoPermitida } from "@/lib/escudo/v2/riesgo";
 import { Aviso, Boton } from "../ui";
 
-type Seguridad = { frase: string; riesgo: NivelRiesgo; identidad?: IdentidadEntrega };
+type Seguridad = { frase: string; riesgo: NivelRiesgo; modoPago?: { cobro: string; retencion: string }; identidad?: IdentidadEntrega };
 
 /** Frase, riesgo e identidad de la orden. Se vuelve a pedir cuando cambia el estado. */
 export function useSeguridadV2(codigo: string, k: string, estado?: EstadoOrden): Seguridad | null {
@@ -52,6 +52,11 @@ export function PanelSeguridad({ seguridad, rol }: { seguridad: Seguridad | null
           </a>
         </p>
       </div>
+      {seguridad.modoPago && (
+        <p className="text-center text-xs text-slate-500">
+          Cobro: <b>{seguridad.modoPago.cobro}</b> · Retención: <b>{seguridad.modoPago.retencion}</b> · Sin dinero real
+        </p>
+      )}
       {rol === "vendedor" && (
         <Aviso tipo="alerta" titulo="Ojo con las estafas">
           El Escudo nunca te pide tu clave del banco ni que pagues algo para recibir tu plata. El único estado real del pago es el de esta
