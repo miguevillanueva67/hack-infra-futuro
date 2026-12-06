@@ -11,6 +11,7 @@ import { Pasos } from "./Pasos";
 import { QrCodigo } from "./QrCodigo";
 import { ResumenOrden } from "./ResumenOrden";
 import { Aviso, Boton, Campo, Cargando, Tarjeta, Titulo, claseEntrada } from "./ui";
+import { ConfirmarIdentidad, PanelSeguridad, pagoPermitido, useSeguridadV2 } from "./v2/SeguridadOrden";
 
 function useCuentaRegresiva(hasta?: string) {
   const [ahora, setAhora] = useState(() => Date.now());
@@ -69,6 +70,7 @@ export function VistaComprador({ codigo, k }: { codigo: string; k: string }) {
   const [aviso, setAviso] = useState<{ tipo: "error" | "info"; texto: string } | null>(null);
   const [verPagoFalso, setVerPagoFalso] = useState(false);
   const segundos = useCuentaRegresiva(qr?.expiraEn);
+  const seguridad = useSeguridadV2(codigo, k, orden?.estado); // v2: null con el interruptor apagado
 
   if (!k) return <Aviso tipo="error" titulo="Falta la clave del link">Abre el link completo que guardaste al crear la compra.</Aviso>;
   if (error && !orden) return <Aviso tipo="error">{error}</Aviso>;
@@ -91,6 +93,10 @@ export function VistaComprador({ codigo, k }: { codigo: string; k: string }) {
 
   const pagar = () => {
     if (!orden.urlPago) return;
+    if (!pagoPermitido(orden.urlPago)) {
+      setAviso({ tipo: "error", texto: "Este link de pago no es de Payku. No pagues y avísanos." });
+      return;
+    }
     if (orden.urlPago.startsWith("falso:")) setVerPagoFalso(true);
     else window.location.assign(orden.urlPago);
   };
@@ -119,6 +125,7 @@ export function VistaComprador({ codigo, k }: { codigo: string; k: string }) {
     <>
       <Pasos estado={e} />
       <ResumenOrden orden={orden} />
+      <PanelSeguridad seguridad={seguridad} rol="comprador" />
 
       {e === "CREATED" && (
         <Tarjeta className="space-y-3">
@@ -169,6 +176,7 @@ export function VistaComprador({ codigo, k }: { codigo: string; k: string }) {
           <Aviso tipo="info" titulo="Tu plata está retenida">
             Muestra este QR solo cuando tengas el producto en la mano.
           </Aviso>
+          <ConfirmarIdentidad codigo={codigo} k={k} identidad={seguridad?.identidad}>
           {!qr || qrVencido ? (
             <>
               {qrVencido && <Aviso tipo="alerta">El QR expiró. Genera otro.</Aviso>}
@@ -189,6 +197,7 @@ export function VistaComprador({ codigo, k }: { codigo: string; k: string }) {
               </Boton>
             </>
           )}
+          </ConfirmarIdentidad>
         </Tarjeta>
       )}
 

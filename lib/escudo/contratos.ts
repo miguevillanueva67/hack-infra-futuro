@@ -173,6 +173,14 @@ export const CODIGOS_ERROR = {
   PAGADOR_DISTINTO: 409, // pagó un RUT distinto al comprador (cuenta mula)
   NO_EXISTE: 404,
   PROVEEDOR_FALLO: 502, // Payku (o el simulador) respondió con error
+  // --- Versión 2 (Modo Pyme y cumplimiento SII). Solo se usan con NEXT_PUBLIC_ESCUDO_V2=1. ---
+  DECLARACION_REQUERIDA: 400, // venta ocasional sin la declaración de "no necesito inicio de actividades"
+  DATOS_PYME_INVALIDOS: 400, // datos de inicio de actividades incompletos o no válidos
+  YA_ES_PYME: 409,
+  VERIFICACION_PENDIENTE: 409, // falta un paso previo del Modo Pyme
+  V2_APAGADA: 404, // la versión 2 no está activa
+  RIESGO_ALTO: 409, // v2 antifraude: operación con señales de fraude
+  DEMASIADOS_INTENTOS: 429, // v2 antifraude: muchos QR equivocados
 } as const;
 
 export type CodigoError = keyof typeof CODIGOS_ERROR;
