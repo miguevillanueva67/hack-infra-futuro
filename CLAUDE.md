@@ -22,6 +22,11 @@ Desde el 2026-12-06 construimos el **Escudo de Pago Protegido** (track 03, Finte
 - Ayudantes en `.claude/agents/`: `lector` (Haiku, leer), `arquitecto` (Opus, razonar y revisar), `constructor` (Sonnet, construir), `probador` (Sonnet, probar).
 - Nunca dinero real ni datos reales de personas: modo `simulado` o sandbox de Payku, con datos ficticios.
 
+## Versión 2 en curso: Modo Pyme ("plan v2")
+Solo en la rama `v2/nivel-2` (carpeta `C:\hack-infra-futuro-v2`), la trabaja José solo y se propone con un pull request en borrador.
+- Si alguien dice **"seguir plan v2"** (también `/goal seguir plan v2`), usa la skill `seguir-plan-v2`. Plan en `plan-v2/PLAN.md`; avance en `plan-v2/estado.md`.
+- Todo lo nuevo va detrás de `NEXT_PUBLIC_ESCUDO_V2=1`: apagado, la app es la versión 1. Nunca subir a `main` desde esta rama.
+
 ## Qué hay en el proyecto
 - `app/api/mcp/route.ts`: nuestro servidor MCP. Herramientas: `buscar_web`, `leer_pagina` (Firecrawl) y `consultar_croma` (pendiente).
 - `app/page.tsx`: página principal.
