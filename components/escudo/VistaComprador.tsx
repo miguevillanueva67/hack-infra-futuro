@@ -16,8 +16,13 @@ function useCuentaRegresiva(hasta?: string) {
   const [ahora, setAhora] = useState(() => Date.now());
   useEffect(() => {
     if (!hasta) return;
-    const id = setInterval(() => setAhora(Date.now()), 1000);
-    return () => clearInterval(id);
+    const tic = () => setAhora(Date.now());
+    const primero = setTimeout(tic, 0);
+    const id = setInterval(tic, 1000);
+    return () => {
+      clearTimeout(primero);
+      clearInterval(id);
+    };
   }, [hasta]);
   if (!hasta) return null;
   return Math.max(0, Math.floor((Date.parse(hasta) - ahora) / 1000));
