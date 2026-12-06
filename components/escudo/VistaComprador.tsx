@@ -1,0 +1,216 @@
+"use client";
+
+// Pantalla 3 · El comprador paga y, cuando tiene el producto, muestra su QR.
+
+import { useEffect, useState } from "react";
+import { escudo } from "@/lib/escudo/cliente";
+import { formatoClp, mensajeDeError } from "@/lib/escudo/cliente/mensajes";
+import { useOrden } from "@/lib/escudo/cliente/useOrden";
+import { formatearRut, rutEsValido } from "@/lib/escudo/rut";
+import { Pasos } from "./Pasos";
+import { QrCodigo } from "./QrCodigo";
+import { ResumenOrden } from "./ResumenOrden";
+import { Aviso, Boton, Campo, Cargando, Tarjeta, Titulo, claseEntrada } from "./ui";
+
+function useCuentaRegresiva(hasta?: string) {
+  const [ahora, setAhora] = useState(() => Date.now());
+  useEffect(() => {
+    if (!hasta) return;
+    const tic = () => setAhora(Date.now());
+    const primero = setTimeout(tic, 0);
+    const id = setInterval(tic, 1000);
+    return () => {
+      clearTimeout(primero);
+      clearInterval(id);
+    };
+  }, [hasta]);
+  if (!hasta) return null;
+  return Math.max(0, Math.floor((Date.parse(hasta) - ahora) / 1000));
+}
+
+/** Checkout del cliente falso (solo en modo prueba): imita Payku y deja probar el ataque de cuenta mula. */
+function PagoFalso({ codigo, rutComprador, alPagar }: { codigo: string; rutComprador: string; alPagar: () => void }) {
+  const [rut, setRut] = useState(formatearRut(rutComprador));
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <Tarjeta className="space-y-3 ring-2 ring-amber-300">
+      <p className="text-sm font-semibold text-amber-800">Simulador de Payku (modo prueba): no se mueve dinero real</p>
+      <Campo etiqueta="RUT de quien paga" ayuda="Prueba con otro RUT para ver cómo se bloquea una cuenta mula.">
+        <input className={claseEntrada} value={rut} onChange={(e) => setRut(e.target.value)} />
+      </Campo>
+      {error && <Aviso tipo="error">{error}</Aviso>}
+      <Boton
+        cargando={cargando}
+        disabled={!rutEsValido(rut)}
+        onClick={async () => {
+          setCargando(true);
+          setError(null);
+          try {
+            await escudo.pagarFalso?.(codigo, rut);
+            alPagar();
+          } catch (e) {
+            setError(mensajeDeError(e).texto);
+          } finally {
+            setCargando(false);
+          }
+        }}
+      >
+        Pagar en el simulador
+      </Boton>
+    </Tarjeta>
+  );
+}
+
+export function VistaComprador({ codigo, k }: { codigo: string; k: string }) {
+  const { orden, rol, error, pagadorDistinto, setOrden, sincronizar } = useOrden(codigo, k);
+  const [qr, setQr] = useState<{ token: string; expiraEn: string } | null>(null);
+  const [accion, setAccion] = useState<string | null>(null);
+  const [aviso, setAviso] = useState<{ tipo: "error" | "info"; texto: string } | null>(null);
+  const [verPagoFalso, setVerPagoFalso] = useState(false);
+  const segundos = useCuentaRegresiva(qr?.expiraEn);
+
+  if (!k) return <Aviso tipo="error" titulo="Falta la clave del link">Abre el link completo que guardaste al crear la compra.</Aviso>;
+  if (error && !orden) return <Aviso tipo="error">{error}</Aviso>;
+  if (!orden) return <Cargando />;
+  if (rol === "vendedor") {
+    return <Aviso tipo="alerta">Este es el link del vendedor. El comprador tiene su propio link.</Aviso>;
+  }
+
+  async function hacer(nombre: string, fn: () => Promise<void>) {
+    setAccion(nombre);
+    setAviso(null);
+    try {
+      await fn();
+    } catch (e) {
+      setAviso({ tipo: "error", texto: mensajeDeError(e).texto });
+    } finally {
+      setAccion(null);
+    }
+  }
+
+  const pagar = () => {
+    if (!orden.urlPago) return;
+    if (orden.urlPago.startsWith("falso:")) setVerPagoFalso(true);
+    else window.location.assign(orden.urlPago);
+  };
+
+  const yaPague = () =>
+    hacer("yaPague", async () => {
+      const avanzo = await sincronizar();
+      if (!avanzo) setAviso({ tipo: "info", texto: "Todavía no vemos tu pago. Si ya pagaste, espera unos segundos: revisamos solos." });
+    });
+
+  const generarQr = () =>
+    hacer("qr", async () => {
+      setQr(await escudo.generarQr(codigo, k));
+    });
+
+  const anular = () =>
+    hacer("anular", async () => {
+      if (!window.confirm("¿Seguro que quieres anular esta compra?")) return;
+      setOrden((await escudo.cancelar(codigo, k)).orden);
+    });
+
+  const e = orden.estado;
+  const qrVencido = qr && segundos === 0;
+
+  return (
+    <>
+      <Pasos estado={e} />
+      <ResumenOrden orden={orden} />
+
+      {e === "CREATED" && (
+        <Tarjeta className="space-y-3">
+          <Titulo sub="Cuando acepte y registre su cuenta, podrás pagar.">Esperando al vendedor</Titulo>
+          <Boton variante="peligro" cargando={accion === "anular"} onClick={anular}>
+            Anular compra
+          </Boton>
+        </Tarjeta>
+      )}
+
+      {(e === "SELLER_ACCEPTED" || e === "PAYMENT_PENDING") && (
+        <>
+          <Tarjeta className="space-y-3">
+            <Titulo sub={`Solo tu RUT (${formatearRut(orden.compradorRut)}) puede pagar este cobro.`}>El vendedor aceptó</Titulo>
+            {orden.cuentaVendedorResumen && (
+              <p className="text-sm text-slate-600">La plata irá a: {orden.cuentaVendedorResumen}</p>
+            )}
+            {pagadorDistinto && (
+              <Aviso tipo="error" titulo="Pago bloqueado">
+                Este pago lo hizo otro RUT; la plata no se liberará. Paga tú con tu propia cuenta.
+              </Aviso>
+            )}
+            <Boton onClick={pagar} disabled={!orden.urlPago}>
+              Pagar protegido · {formatoClp(orden.montoClp)}
+            </Boton>
+            <Boton variante="secundario" cargando={accion === "yaPague"} onClick={yaPague}>
+              Ya pagué
+            </Boton>
+            <button type="button" onClick={anular} className="w-full py-1 text-sm text-red-700 underline">
+              Anular compra
+            </button>
+          </Tarjeta>
+          {verPagoFalso && (
+            <PagoFalso
+              codigo={codigo}
+              rutComprador={orden.compradorRut}
+              alPagar={() => {
+                setVerPagoFalso(false);
+                void sincronizar();
+              }}
+            />
+          )}
+        </>
+      )}
+
+      {e === "FUNDED_ESCROW" && (
+        <Tarjeta className="space-y-4">
+          <Aviso tipo="info" titulo="Tu plata está retenida">
+            Muestra este QR solo cuando tengas el producto en la mano.
+          </Aviso>
+          {!qr || qrVencido ? (
+            <>
+              {qrVencido && <Aviso tipo="alerta">El QR expiró. Genera otro.</Aviso>}
+              <Boton cargando={accion === "qr"} onClick={generarQr}>
+                {qrVencido ? "Generar otro QR" : "Ya tengo el producto: mostrar QR"}
+              </Boton>
+            </>
+          ) : (
+            <>
+              <QrCodigo token={qr.token} />
+              {segundos !== null && (
+                <p className="text-center text-sm text-slate-600">
+                  Vence en {Math.floor(segundos / 60)}:{String(segundos % 60).padStart(2, "0")}
+                </p>
+              )}
+              <Boton variante="secundario" cargando={accion === "qr"} onClick={generarQr}>
+                Generar otro QR
+              </Boton>
+            </>
+          )}
+        </Tarjeta>
+      )}
+
+      {(e === "QR_VERIFIED" || e === "ESCROW_RELEASED") && (
+        <Tarjeta>
+          <Cargando texto="QR confirmado. Depositando al vendedor…" />
+        </Tarjeta>
+      )}
+
+      {e === "PAYOUT_FAILED" && (
+        <Aviso tipo="alerta" titulo="El depósito al vendedor se está reintentando">
+          Tu entrega quedó confirmada. Nunca se paga dos veces.
+        </Aviso>
+      )}
+
+      {e === "PAID_OUT" && (
+        <Aviso tipo="ok" titulo="Entrega confirmada">
+          El vendedor recibió su pago. ¡Gracias por comprar protegido!
+        </Aviso>
+      )}
+
+      {aviso && <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>}
+    </>
+  );
+}
