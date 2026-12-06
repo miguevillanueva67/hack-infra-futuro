@@ -101,7 +101,10 @@ export function MisVentas({ codigo, k }: { codigo: string; k: string }) {
         </ul>
       </Tarjeta>
 
-      <BotonEnlace href={escudoV2.urlCsv(codigo, k)} download>
+      <BotonEnlace href={`/escudo/copiloto?codigo=${encodeURIComponent(codigo)}&k=${encodeURIComponent(k)}`}>
+        🧭 Hablar con mi copiloto
+      </BotonEnlace>
+      <BotonEnlace href={escudoV2.urlCsv(codigo, k)} download variante="secundario">
         Descargar CSV
       </BotonEnlace>
       <BotonEnlace href={volver} variante="secundario">
