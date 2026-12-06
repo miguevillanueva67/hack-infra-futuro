@@ -12,6 +12,6 @@ Plantilla. Se completa el domingo entre 08:00 y 10:30. Lo presenta quien tenga e
 
 ## Checklist antes de presentar
 - [ ] La demo funciona en el computador que vamos a usar.
-- [ ] La protección de Vercel está desactivada (si los jueces deben entrar).
+- [ ] Vercel está apagado: la demo se muestra en local (`npm run dev`, http://localhost:3000). Probarlo en el computador de la entrega.
 - [ ] Video de respaldo grabado y abierto en otra pestaña.
 - [ ] Ensayamos 2 veces con cronómetro.

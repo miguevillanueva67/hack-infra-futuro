@@ -1,5 +1,7 @@
 # Mapa del proyecto
 
+> **Actualización 2026-12-06:** Vercel y el modo en vivo están apagados. Trabajamos solo con GitHub y la demo se muestra en local (`npm run dev`). Lo que diga abajo sobre Vercel es historia.
+
 Resumen de todo lo que dejamos listo antes del hackatón, cómo funciona cada pieza y cómo se usa.
 
 ## La idea en una frase

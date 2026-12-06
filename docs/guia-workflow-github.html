@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Guía del workflow: solo GitHub</title>
+<style>
+@page{size:A4;margin:16mm}
+body{font:10.5pt/1.45 "Segoe UI",Arial,sans-serif;color:#1a1a1a;margin:0}
+h1{font-size:19pt;margin:0 0 2px}h2{font-size:13pt;border-bottom:2px solid #2457d6;padding-bottom:2px;margin:16px 0 8px;break-after:avoid}
+table{border-collapse:collapse;width:100%;break-inside:avoid}td,th{border:1px solid #ccc;padding:5px 7px;text-align:left;vertical-align:top}th{background:#eef2fb}
+code{font-family:Consolas,monospace;font-size:9.5pt;background:#f3f3f3}
+ol,ul{margin:4px 0;padding-left:20px}
+.flujo{display:flex;gap:6px;text-align:center}.caja{flex:1;border:1.5px solid #2457d6;border-radius:6px;padding:8px}.f{align-self:center;font-size:16pt;color:#2457d6}
+.aviso{border-left:4px solid #d68a00;background:#fff7e6;padding:7px 10px;margin:8px 0;break-inside:avoid}
+</style></head><body>
+<h1>Guía del workflow: solo GitHub</h1>
+<div>Gobierno listo para agentes · Hack Infra Futuro 2026 · actualizada el 6 de diciembre</div>
+
+<h2>1. Cómo trabajamos</h2>
+<div class="flujo">
+<div class="caja"><b>Tu PC</b><br>Claude Code + Obsidian<br>(carpeta del proyecto)</div><div class="f">⇄</div>
+<div class="caja"><b>GitHub</b><br>código y notas compartidas</div><div class="f">⇄</div>
+<div class="caja"><b>PC de tus compañeros</b><br>la misma carpeta</div>
+</div>
+<p>Todo el equipo trabaja sobre el mismo proyecto. Cada uno tiene una copia en su computador y se pasan los cambios por GitHub. <b>Vercel y el modo en vivo están apagados.</b> No hay nada publicado en internet: la demo se muestra desde un computador, en local.</p>
+
+<h2>2. Antes de empezar (una sola vez)</h2>
+<ol>
+<li>Aceptar la invitación al repo en el correo de GitHub o en github.com/notifications.</li>
+<li>Seguir las partes 1 a 5 de la <b>Guía de instalación</b> (nota en <code>notas/</code>): cuentas, programas, descargar el proyecto, abrirlo con Claude Code y, si quieres, Obsidian.</li>
+<li>Pegar la clave de Firecrawl en <code>.env.local</code> (la manda Miguel por mensaje privado).</li>
+</ol>
+
+<h2>3. La rutina de cada persona</h2>
+<table><tr><th>Cuándo</th><th>Qué le dices a Claude Code</th><th>Qué hace</th></tr>
+<tr><td>Al empezar, y antes de editar algo</td><td>«trae los últimos cambios»</td><td>Descarga lo que subieron los demás y te resume qué cambió</td></tr>
+<tr><td>Cada vez que termines algo que funciona</td><td>«guarda y sube mis notas» o «publica»</td><td>Compila, guarda y sube a GitHub</td></tr>
+<tr><td>Para ver la app</td><td>«levanta la app»</td><td>Abre http://localhost:3000 en tu PC</td></tr>
+<tr><td>Si algo falla más de 20 minutos</td><td>«simplifica»</td><td>Propone una versión más simple</td></tr></table>
+<div class="aviso"><b>Regla de oro:</b> traer antes de empezar y subir seguido (cada 30 a 60 minutos). Así los cambios de cada uno son pequeños y casi no hay conflictos.</div>
+
+<h2>4. Cómo evitar pisarnos</h2>
+<ul>
+<li><b>Una persona por archivo a la vez.</b> Anuncien en el chat qué van a tocar.</li>
+<li>Notas: constructor → <code>Decisiones</code>; probador → <code>Avances</code>; negocio → <code>Reto</code> y <code>Pitch</code>.</li>
+<li>Código: el constructor edita <code>app/api/mcp/route.ts</code>. El resto pide cambios o los hace en archivos nuevos.</li>
+<li>Si hay conflicto, Claude conserva ambas versiones una debajo de la otra y avisa. Pídanle que lo explique en simple antes de decidir.</li>
+<li>Nunca escribir claves en el código, en las notas ni en un commit.</li>
+</ul>
+
+<h2>5. Roles y horario</h2>
+<table><tr><th>Rol</th><th>Qué hace</th></tr>
+<tr><td>Constructor</td><td>Construye con Claude Code</td></tr>
+<tr><td>Probador</td><td>Prueba la demo y anota errores</td></tr>
+<tr><td>Negocio / pitch</td><td>Problema, usuario, guion y video</td></tr></table>
+<p><b>Hoy:</b> 17:30–19:30 elegir problema y demo mínima · 02:00 función principal lista · 08:00 función lista y subida a GitHub · 08:00–10:30 pulir y grabar video de respaldo · ~10:30 entrega con demo en vivo.</p>
+
+<h2>6. La demo (sin Vercel)</h2>
+<ol>
+<li>Elegir <b>un solo computador</b> para la demo, con el proyecto actualizado («trae los últimos cambios»).</li>
+<li>Ahí, «levanta la app» y abrir http://localhost:3000. El MCP queda en http://localhost:3000/api/mcp.</li>
+<li>Probar la demo completa en ese mismo computador, con el wifi del evento, antes de las 08:00.</li>
+<li>Tener el video de respaldo abierto en otra pestaña.</li>
+</ol>
+<div class="aviso">Si un agente externo (por ejemplo, ElevenLabs) tiene que conectarse al MCP, necesita una dirección en internet y con Vercel apagado no la hay. Si más adelante la necesitan, se puede reactivar Vercel o usar un túnel temporal; pídanselo a Claude.</div>
+
+<h2>7. Si algo falla</h2>
+<table><tr><th>Problema</th><th>Solución</th></tr>
+<tr><td>GitHub dice «not found» o «404»</td><td>No aceptaste la invitación al repo</td></tr>
+<tr><td>«Author identity unknown» al guardar</td><td>Pídele a Claude que configure tu nombre y correo en Git</td></tr>
+<tr><td>No puede subir porque hay cambios nuevos</td><td>Di «trae los últimos cambios» y luego sube de nuevo</td></tr>
+<tr><td>La app no abre en localhost</td><td>Di «levanta la app» y pega el error exacto</td></tr>
+<tr><td>El MCP «gobierno» da error de conexión</td><td>Es normal si la app no está levantada; levántala con <code>npm run dev</code></td></tr></table>
+</body></html>

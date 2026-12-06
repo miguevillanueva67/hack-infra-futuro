@@ -22,7 +22,7 @@ Hackatón presencial de 24 h, sábado 5 y domingo 6 de diciembre de 2026, en la 
 
 ## Claves (secretos)
 - Van en `.env.local` (copiar desde `.env.example`). Ese archivo **nunca** se sube a GitHub.
-- En Vercel van en Settings > Environment Variables.
+- Vercel está apagado (desde 2026-12-06). Trabajamos solo con GitHub.
 - `MCP_TOKEN` es la contraseña del MCP. Los agentes se conectan con `.../api/mcp?clave=<MCP_TOKEN>`. No la escribas en notas ni en el código.
 - Nunca escribas una clave en el código, en `notas/` ni en un commit.
 
@@ -30,4 +30,4 @@ Hackatón presencial de 24 h, sábado 5 y domingo 6 de diciembre de 2026, en la 
 - `npm install`: instalar dependencias (una vez).
 - `npm run dev`: ver la app en http://localhost:3000 (el MCP queda en http://localhost:3000/api/mcp).
 - `npm run build`: comprobar que todo compila antes de publicar.
-- Publicar: hacer push a `main`; Vercel publica solo en https://hack-infra-futuro-gamma.vercel.app (MCP en `/api/mcp`).
+- Guardar y compartir: `git push` a `main` (ver la skill `publicar`). Ya no se publica en Vercel: la demo se muestra en local con `npm run dev`.

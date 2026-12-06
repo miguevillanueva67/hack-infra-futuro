@@ -1,5 +1,7 @@
 # Guía de instalación para el equipo
 
+> **Actualización 2026-12-06:** Vercel está apagado. Para trabajar solo necesitas las partes 1 a 5 (cuentas, programas, proyecto, Claude Code y Obsidian). La parte 6 (clave `MCP_TOKEN`) ya no hace falta salvo que corras el MCP local. Guía actual: `docs/Guia-workflow-github.pdf`.
+
 Tiempo estimado: 30 a 40 minutos por persona. Hazlo **antes** del sábado 17:30.
 Los pasos sirven para Windows; cuando en Mac cambia algo, está indicado con 🍎.
 
