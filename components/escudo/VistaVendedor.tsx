@@ -183,7 +183,7 @@ function VerComprobante({ c }: { c: Comprobante }) {
 const limpiarCodigo = (t: string) => t.replace(/\s/g, "");
 
 export function VistaVendedor({ codigo, k }: { codigo: string; k: string }) {
-  const { orden, rol, error, pagadorDistinto, setOrden } = useOrden(codigo, k);
+  const { orden, rol, error, pagadorDistinto, setOrden, recargar } = useOrden(codigo, k);
   const [escaneando, setEscaneando] = useState(false);
   const [token, setToken] = useState("");
   const [liberando, setLiberando] = useState(false);
@@ -216,6 +216,7 @@ export function VistaVendedor({ codigo, k }: { codigo: string; k: string }) {
       } else {
         setAviso({ tipo: "error", texto: mensajeDeError(e).texto });
       }
+      void recargar(); // por si el comprador anuló: la pantalla cambia al tiro
     } finally {
       setLiberando(false);
     }
@@ -263,7 +264,13 @@ export function VistaVendedor({ codigo, k }: { codigo: string; k: string }) {
     <>
       <Pasos estado={e} />
       <ResumenOrden orden={orden} detalle={e === "CREATED"} />
-      {e !== "PAID_OUT" && <PanelSeguridad seguridad={seguridad} rol="vendedor" />}
+      {(e === "REFUND_PENDING" || e === "REFUNDED") && (
+        <Aviso tipo="error" titulo="El comprador anuló la compra">
+          {e === "REFUNDED" ? "Su plata ya le fue devuelta." : "Le estamos devolviendo su plata."} <b>No entregues el producto.</b> Cada
+          anulación queda registrada en el antifraude: quien anula seguido queda frenado.
+        </Aviso>
+      )}
+      {e !== "PAID_OUT" && e !== "REFUND_PENDING" && e !== "REFUNDED" && <PanelSeguridad seguridad={seguridad} rol="vendedor" />}
 
       {e === "CREATED" && <FormularioAceptar codigo={codigo} k={k} vendedorRut={orden.vendedorRut} alTerminar={setOrden} />}
 
@@ -284,7 +291,10 @@ export function VistaVendedor({ codigo, k }: { codigo: string; k: string }) {
       {e === "FUNDED_ESCROW" && (
         <Tarjeta className="space-y-4">
           <Aviso tipo="ok" titulo="La plata está retenida y asegurada">
-            Entrega el producto. Cuando el comprador lo revise, escanea su QR y la plata te llega.
+            Cuando el comprador revise el producto, escanea su QR y la plata te llega.
+          </Aviso>
+          <Aviso tipo="alerta" titulo="Escanea el QR antes de soltar el producto">
+            Hasta que escanees su QR, el comprador puede anular y recuperar su plata. No entregues nada antes.
           </Aviso>
           {escaneando ? (
             <EscanerQr alLeer={(t) => void liberar(t)} alCerrar={() => setEscaneando(false)} />

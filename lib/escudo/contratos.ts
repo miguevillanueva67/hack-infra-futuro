@@ -53,6 +53,8 @@ export const ESTADOS = [
   "REJECTED_BY_SELLER", // el vendedor rechazó
   "EXPIRED", // nadie actuó a tiempo
   "CANCELLED", // se anuló antes de pagar
+  "REFUND_PENDING", // el comprador anuló con la plata retenida; se le está devolviendo (candado contra liberar)
+  "REFUNDED", // la plata volvió al comprador (final)
 ] as const;
 
 export type EstadoOrden = (typeof ESTADOS)[number];
@@ -62,7 +64,7 @@ export const TRANSICIONES: Record<EstadoOrden, readonly EstadoOrden[]> = {
   CREATED: ["SELLER_ACCEPTED", "REJECTED_BY_SELLER", "EXPIRED", "CANCELLED"],
   SELLER_ACCEPTED: ["PAYMENT_PENDING", "EXPIRED", "CANCELLED"],
   PAYMENT_PENDING: ["FUNDED_ESCROW", "EXPIRED", "CANCELLED"],
-  FUNDED_ESCROW: ["QR_VERIFIED"],
+  FUNDED_ESCROW: ["QR_VERIFIED", "REFUND_PENDING"],
   QR_VERIFIED: ["ESCROW_RELEASED"],
   ESCROW_RELEASED: ["PAID_OUT", "PAYOUT_FAILED"],
   PAYOUT_FAILED: ["PAID_OUT"],
@@ -70,6 +72,8 @@ export const TRANSICIONES: Record<EstadoOrden, readonly EstadoOrden[]> = {
   REJECTED_BY_SELLER: [],
   EXPIRED: [],
   CANCELLED: [],
+  REFUND_PENDING: ["REFUNDED"],
+  REFUNDED: [],
 };
 
 export function puedeTransicionar(de: EstadoOrden, a: EstadoOrden): boolean {
@@ -124,6 +128,8 @@ export interface Orden {
   creadaEn: FechaIso;
   actualizadaEn: FechaIso;
   liberadaEn?: FechaIso;
+  devolucionId?: string; // id de la devolución al comprador (Payku o simulador)
+  devueltaEn?: FechaIso;
   historial: EventoOrden[];
 }
 
@@ -143,6 +149,7 @@ export interface OrdenPublica {
   qrExpiraEn?: FechaIso;
   creadaEn: FechaIso;
   liberadaEn?: FechaIso;
+  devueltaEn?: FechaIso;
   historial: EventoOrden[];
 }
 
@@ -229,6 +236,12 @@ export interface ProveedorPagos {
     cuenta: CuentaBancaria;
   }): Promise<{ payoutId: string }>;
   listarBancos(): Promise<{ codigo: string; nombre: string }[]>;
+  /**
+   * Devuelve al comprador el cobro retenido (el comprador anuló antes de la entrega).
+   * Debe ser idempotente por `orden`: llamar dos veces nunca devuelve dos veces.
+   * Opcional: si el proveedor no lo tiene, la devolución falla con PROVEEDOR_FALLO.
+   */
+  devolverCobro?(p: { orden: string; pagoId: string; montoClp: number; pagadorRut: Rut }): Promise<{ devolucionId: string }>;
 }
 // Los errores del proveedor se lanzan como ErrorEscudo("PROVEEDOR_FALLO", ...).
 
@@ -267,6 +280,9 @@ export interface ServicioOrdenes {
   liberar(codigo: string, claveVendedor: string, token: string): Promise<{ orden: OrdenPublica; comprobante: Comprobante }>;
 
   cancelar(codigo: string, clave: string): Promise<{ orden: OrdenPublica }>;
+
+  /** Solo el comprador y solo con la plata retenida (FUNDED_ESCROW): anula y le devuelve el 100 %. Nunca a la vez que liberar. */
+  devolver(codigo: string, claveComprador: string): Promise<{ orden: OrdenPublica }>;
 }
 
 // ---------- API HTTP (Rol 2 la implementa, Rol 3 la consume) ----------
@@ -286,6 +302,7 @@ export type RespuestaApi<T> = { ok: true; data: T } | { ok: false; error: { codi
  * POST /api/escudo/ordenes/[codigo]/qr               body: { k } → { token, expiraEn }
  * POST /api/escudo/ordenes/[codigo]/liberar          body: { k, token } → { orden, comprobante }
  * POST /api/escudo/ordenes/[codigo]/cancelar         body: { k } → { orden }
+ * POST /api/escudo/ordenes/[codigo]/devolver         body: { k } → { orden }   (comprador, con la plata retenida)
  * GET  /api/escudo/bancos                            → { codigo, nombre }[]
  *
  * Simulador de Payku (Rol 1), solo cuando ESCUDO_PAYKU_MODO=simulado:

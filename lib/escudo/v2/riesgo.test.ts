@@ -95,3 +95,13 @@ describe("utilidades antifraude", () => {
     expect(urlPagoPermitida("http://localhost:3000/otra", app)).toBe(false);
   });
 });
+
+describe("devoluciones en el puntaje", () => {
+  it("2 compras anuladas en 7 días avisan; 3 o más frenan", () => {
+    const dos = [evento("DEVOLUCION", [COMPRADOR, VENDEDOR]), evento("DEVOLUCION", [COMPRADOR, OTRO])];
+    expect(evaluarRiesgo(orden("CREATED"), [], dos, AHORA).nivel).toBe("MEDIO");
+    const cuatro = [...dos, ...dos];
+    expect(evaluarRiesgo(orden("CREATED"), [], cuatro, AHORA).nivel).toBe("ALTO");
+    expect(evaluarRiesgo(orden("CREATED"), [], [evento("DEVOLUCION", [COMPRADOR, VENDEDOR], 60 * 24 * 8)], AHORA).nivel).toBe("BAJO");
+  });
+});

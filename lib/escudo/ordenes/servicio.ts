@@ -72,6 +72,7 @@ export function aPublica(o: Orden): OrdenPublica {
     qrExpiraEn: o.qrExpiraEn,
     creadaEn: o.creadaEn,
     liberadaEn: o.liberadaEn,
+    devueltaEn: o.devueltaEn,
     historial: o.historial,
   };
 }
@@ -115,6 +116,8 @@ export interface GanchosAntifraude {
   exigirSinBloqueo(codigo: string): void;
   falloQr(orden: Orden): void;
   revisarRiesgo(orden: Orden, ordenes: Orden[]): void;
+  /** El comprador anuló con la plata retenida (se registra para el puntaje de riesgo). */
+  devolucion?(orden: Orden): void;
 }
 
 export function crearServicioOrdenes(
@@ -391,6 +394,8 @@ export function crearServicioOrdenes(
           }
           // Candado 2 (archivo, sincrónico): primero se marca QR_VERIFIED. Un segundo intento falla aquí.
           orden = repo.transicionar(codigo, "FUNDED_ESCROW", "QR_VERIFIED", { qrTokenHash: undefined }, "QR validado en la entrega");
+        } else if (orden.estado === "REFUND_PENDING" || orden.estado === "REFUNDED") {
+          throw new ErrorEscudo("ESTADO_INVALIDO", "El comprador anuló la compra y recupera su plata: no entregues el producto.");
         } else if (!["QR_VERIFIED", "ESCROW_RELEASED", "PAYOUT_FAILED"].includes(orden.estado)) {
           // Sólo se puede continuar una liberación que quedó a medias.
           throw new ErrorEscudo("ESTADO_INVALIDO", `La orden está en ${orden.estado}; no se puede liberar.`);
@@ -442,6 +447,67 @@ export function crearServicioOrdenes(
         }
       }
       return { orden: aPublica(repo.transicionar(codigo, orden.estado, "CANCELLED")) };
+    },
+
+    async devolver(codigo, claveComprador) {
+      let orden = exigirOrden(codigo);
+      exigirRol(orden, claveComprador, "comprador");
+
+      // Sin devoluciones en este modo de pagos: no se toca la orden (sigue retenida y el vendedor puede cobrar con el QR).
+      if (!proveedor.devolverCobro) {
+        throw new ErrorEscudo("PROVEEDOR_FALLO", "Este modo de pagos todavía no permite anular con devolución. La plata sigue retenida.");
+      }
+
+      // Mismo candado en memoria que liberar: nunca se devuelve y se libera a la vez.
+      tomarCandado(codigo);
+      try {
+        if (orden.estado === "FUNDED_ESCROW") {
+          // Candado en archivo: desde aquí el QR ya no sirve (liberar exige FUNDED_ESCROW).
+          orden = repo.transicionar(
+            codigo,
+            "FUNDED_ESCROW",
+            "REFUND_PENDING",
+            { qrTokenHash: undefined, qrExpiraEn: undefined },
+            "El comprador anuló la compra antes de la entrega",
+          );
+        } else if (orden.estado !== "REFUND_PENDING") {
+          // REFUND_PENDING: una devolución que quedó a medias se puede reintentar.
+          throw new ErrorEscudo(
+            "ESTADO_INVALIDO",
+            ["QR_VERIFIED", "ESCROW_RELEASED", "PAID_OUT", "PAYOUT_FAILED"].includes(orden.estado)
+              ? "La entrega ya se confirmó con el QR; ya no se puede anular."
+              : "Solo se puede anular con devolución cuando la plata está retenida.",
+          );
+        }
+
+        // Señal antifraude (una vez por orden; también en un reintento). Si falla, la devolución sigue igual.
+        try {
+          opciones.antifraude?.devolucion?.(orden);
+        } catch {
+          /* la plata del comprador es más importante que la señal */
+        }
+        let devolucionId: string;
+        try {
+          ({ devolucionId } = await proveedor.devolverCobro({
+            orden: orden.codigo, // idempotencia: la misma orden nunca se devuelve dos veces
+            pagoId: orden.pagoId!,
+            montoClp: orden.montoClp, // 100 %: sin comisión, porque no hubo venta
+            pagadorRut: orden.compradorRut,
+          }));
+        } catch (e) {
+          throw aErrorProveedor(e); // queda en REFUND_PENDING; se puede reintentar
+        }
+        orden = repo.transicionar(
+          codigo,
+          "REFUND_PENDING",
+          "REFUNDED",
+          { devolucionId, devueltaEn: ahora().toISOString() },
+          `Devolución al comprador: ${devolucionId}`,
+        );
+        return { orden: aPublica(orden) };
+      } finally {
+        enCurso.delete(codigo);
+      }
     },
   };
 }

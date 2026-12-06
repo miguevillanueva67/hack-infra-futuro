@@ -32,6 +32,8 @@ export interface ClienteEscudo {
   generarQr(codigo: string, k: string): Promise<{ token: string; expiraEn: FechaIso }>;
   liberar(codigo: string, k: string, token: string): Promise<{ orden: OrdenPublica; comprobante: Comprobante }>;
   cancelar(codigo: string, k: string): Promise<{ orden: OrdenPublica }>;
+  /** Comprador con la plata retenida: anula y recupera el 100 %. */
+  devolver(codigo: string, k: string): Promise<{ orden: OrdenPublica }>;
   listarBancos(): Promise<{ codigo: string; nombre: string }[]>;
   /** Solo el cliente falso: simula que alguien paga el cobro con un RUT. */
   pagarFalso?(codigo: string, pagadorRut: string): Promise<void>;

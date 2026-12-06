@@ -322,6 +322,19 @@ export const clienteFalso: ClienteEscudo = {
     return { orden: publica(o) };
   },
 
+  async devolver(codigo, k) {
+    await espera();
+    const datos = leer();
+    const o = buscar(datos, codigo);
+    exigirRol(o, k, "comprador");
+    if (o.estado !== "FUNDED_ESCROW") throw new ErrorCliente("ESTADO_INVALIDO", "Solo se puede anular con devolución cuando la plata está retenida.");
+    o.qrToken = undefined;
+    pasar(o, "REFUND_PENDING", "El comprador anuló la compra antes de la entrega");
+    pasar(o, "REFUNDED", "Plata devuelta al comprador");
+    guardar(datos);
+    return { orden: publica(o) };
+  },
+
   async listarBancos() {
     await espera();
     return BANCOS_FALSOS;

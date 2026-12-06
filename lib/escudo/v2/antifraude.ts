@@ -61,8 +61,10 @@ const ESTADOS: Record<string, string> = {
   REJECTED_BY_SELLER: "Rechazada por el vendedor",
   EXPIRED: "Vencida",
   CANCELLED: "Anulada",
+  REFUND_PENDING: "Anulada: devolviendo la plata al comprador",
+  REFUNDED: "Anulada: la plata volvió al comprador",
 };
-const RETENIDA = ["FUNDED_ESCROW", "QR_VERIFIED", "ESCROW_RELEASED", "PAYOUT_FAILED"];
+const RETENIDA = ["FUNDED_ESCROW", "QR_VERIFIED", "ESCROW_RELEASED", "PAYOUT_FAILED", "REFUND_PENDING"];
 
 export function crearServicioAntifraude(repo: RepositorioAntifraude, opciones: { ahora?: () => Date } = {}) {
   const ahora = opciones.ahora ?? (() => new Date());
@@ -121,6 +123,11 @@ export function crearServicioAntifraude(repo: RepositorioAntifraude, opciones: {
       if (r.nivel !== "ALTO") return;
       registrar("RIESGO_ALTO", orden.codigo, [orden.compradorRut, orden.vendedorRut], true);
       throw new ErrorEscudo("RIESGO_ALTO", `Frenamos esta venta por señales de posible fraude: ${r.motivos.join("; ")}.`);
+    },
+
+    /** El comprador anuló con la plata retenida: queda anotado para el puntaje de riesgo. */
+    devolucion(orden: Orden): void {
+      registrar("DEVOLUCION", orden.codigo, [orden.compradorRut, orden.vendedorRut], true);
     },
 
     // ----- Pantallas -----

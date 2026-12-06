@@ -38,5 +38,6 @@ export const clienteReal: ClienteEscudo = {
   generarQr: (codigo, k) => pedir(`${orden(codigo)}/qr`, { metodo: "POST", cuerpo: { k } }),
   liberar: (codigo, k, token) => pedir(`${orden(codigo)}/liberar`, { metodo: "POST", cuerpo: { k, token } }),
   cancelar: (codigo, k) => pedir(`${orden(codigo)}/cancelar`, { metodo: "POST", cuerpo: { k } }),
+  devolver: (codigo, k) => pedir(`${orden(codigo)}/devolver`, { metodo: "POST", cuerpo: { k } }),
   listarBancos: () => pedir(`${base}/bancos`),
 };

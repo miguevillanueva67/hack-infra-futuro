@@ -21,6 +21,8 @@ const ESTADOS: Record<EstadoOrden, string> = {
   REJECTED_BY_SELLER: "Rechazada",
   EXPIRED: "Vencida",
   CANCELLED: "Cancelada",
+  REFUND_PENDING: "Devolviendo al comprador",
+  REFUNDED: "Anulada: devuelta al comprador",
 };
 
 export function MisVentas({ codigo, k }: { codigo: string; k: string }) {

@@ -18,6 +18,8 @@ export const UMBRALES = {
   FALLOS_QR_VENDEDOR: 3, // QR equivocados en órdenes del vendedor, 24 horas
   QR_FALLOS_BLOQUEO: 5, // QR equivocados en una misma orden, 15 minutos → bloqueo
   QR_MINUTOS_BLOQUEO: 15,
+  DEVOLUCIONES_MEDIA: 2, // compras anuladas con devolución por el mismo comprador, 7 días
+  DEVOLUCIONES_ALTA: 3,
 } as const;
 
 export function nivelDe(puntos: number): NivelRiesgo {
@@ -70,6 +72,12 @@ export function evaluarRiesgo(orden: Orden, ordenes: Orden[], eventos: EventoFra
   const compradoresQueReportan = new Set(reportes.map((e) => e.ruts[0])).size;
   if (compradoresQueReportan >= 2) sumar(4, `${compradoresQueReportan} compradores reportaron que quien entregaba no era este vendedor (posible triangulación)`);
   else if (compradoresQueReportan === 1) sumar(2, "Un comprador reportó que quien entregaba no era este vendedor (posible triangulación)");
+
+  // Compras anuladas con devolución: quien anula seguido podría estar quedándose con productos sin pagar
+  // (toma el producto, no muestra el QR y anula). Con muchas, se frena al comprador.
+  const devoluciones = recientes(7 * DIA).filter((e) => e.tipo === "DEVOLUCION" && e.ruts[0] === orden.compradorRut).length;
+  if (devoluciones >= UMBRALES.DEVOLUCIONES_ALTA) sumar(4, `El comprador anuló ${devoluciones} compras pagadas en 7 días`);
+  else if (devoluciones >= UMBRALES.DEVOLUCIONES_MEDIA) sumar(2, `El comprador anuló ${devoluciones} compras pagadas en 7 días`);
 
   return { nivel: nivelDe(puntos), puntos, motivos };
 }

@@ -23,6 +23,8 @@ export interface CobroSimulado {
   pagadorRut?: Rut;
   /** true después de liberarRetencion. */
   liberado: boolean;
+  /** true después de devolverCobro (la plata volvió al comprador). */
+  devuelto?: boolean;
   creadoEn: string;
   actualizadoEn: string;
 }
@@ -37,13 +39,23 @@ export interface PagoVendedorSimulado {
   creadoEn: string;
 }
 
+export interface DevolucionSimulada {
+  devolucionId: string;
+  orden: string;
+  montoClp: number;
+  pagadorRut: Rut;
+  creadoEn: string;
+}
+
 interface DatosSimulador {
   cobros: Record<string, CobroSimulado>;
   /** Pagos al vendedor, indexados por código de orden (así nunca se paga dos veces). */
   pagos: Record<string, PagoVendedorSimulado>;
+  /** Devoluciones al comprador, indexadas por código de orden (así nunca se devuelve dos veces). */
+  devoluciones?: Record<string, DevolucionSimulada>;
 }
 
-const vacio = (): DatosSimulador => ({ cobros: {}, pagos: {} });
+const vacio = (): DatosSimulador => ({ cobros: {}, pagos: {}, devoluciones: {} });
 const leer = () => leerJson<DatosSimulador>(ARCHIVO, vacio);
 const guardar = (d: DatosSimulador) => escribirJson(ARCHIVO, d);
 const ahora = () => new Date().toISOString();
@@ -134,6 +146,7 @@ export const proveedorSimulado: ProveedorPagos = {
       if (cobro.estado !== "pagado") {
         throw new ErrorEscudo("PROVEEDOR_FALLO", "No se puede liberar un cobro que no está pagado.");
       }
+      if (cobro.devuelto) throw new ErrorEscudo("PROVEEDOR_FALLO", "Ese cobro ya se devolvió al comprador; no se puede liberar.");
       cobro.liberado = true; // liberar dos veces no hace nada nuevo
       cobro.actualizadoEn = ahora();
     }
@@ -144,6 +157,7 @@ export const proveedorSimulado: ProveedorPagos = {
     const datos = leer();
     const previo = datos.pagos[p.orden];
     if (previo) return { payoutId: previo.payoutId }; // idempotente: misma orden, mismo pago
+    if (datos.devoluciones?.[p.orden]) throw new ErrorEscudo("PROVEEDOR_FALLO", "Esta orden ya se devolvió al comprador; no se paga al vendedor.");
 
     validarCuenta(p.cuenta);
     if (!Number.isInteger(p.montoClp) || p.montoClp <= 0) {
@@ -165,7 +179,37 @@ export const proveedorSimulado: ProveedorPagos = {
   async listarBancos() {
     return BANCOS_SIMULADOS.map((b) => ({ ...b }));
   },
+
+  async devolverCobro(p) {
+    const datos = leer();
+    const previa = datos.devoluciones?.[p.orden];
+    if (previa) return { devolucionId: previa.devolucionId }; // idempotente: misma orden, misma devolución
+    const cobro = datos.cobros[p.pagoId];
+    if (!cobro) throw new ErrorEscudo("PROVEEDOR_FALLO", "El simulador no encuentra ese cobro.");
+    if (cobro.estado !== "pagado") throw new ErrorEscudo("PROVEEDOR_FALLO", "No se puede devolver un cobro que no está pagado.");
+    if (cobro.liberado) throw new ErrorEscudo("PROVEEDOR_FALLO", "Ese cobro ya se liberó al vendedor; no se puede devolver.");
+    cobro.devuelto = true;
+    cobro.actualizadoEn = ahora();
+    guardar(datos);
+    return { devolucionId: registrarDevolucionSimulada(p) };
+  },
 };
+
+/**
+ * Anota una devolución simulada (idempotente por orden). La usa también el modo híbrido,
+ * donde el cobro fue real en Payku pero la retención y la devolución se simulan.
+ */
+export function registrarDevolucionSimulada(p: { orden: string; montoClp: number; pagadorRut: Rut }): string {
+  const datos = leer();
+  datos.devoluciones ??= {};
+  const previa = datos.devoluciones[p.orden];
+  if (previa) return previa.devolucionId;
+  if (datos.pagos[p.orden]) throw new ErrorEscudo("PROVEEDOR_FALLO", "A esta orden ya se le pagó al vendedor; no se puede devolver.");
+  const devolucionId = id("dev");
+  datos.devoluciones[p.orden] = { devolucionId, orden: p.orden, montoClp: p.montoClp, pagadorRut: p.pagadorRut, creadoEn: ahora() };
+  guardar(datos);
+  return devolucionId;
+}
 
 function validarCuenta(cuenta: CuentaBancaria): void {
   // Acepta "012" o "0012" (Payku usa 4 dígitos)

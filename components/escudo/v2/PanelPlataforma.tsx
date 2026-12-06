@@ -18,6 +18,7 @@ const TIPOS_ALERTA: Record<string, string> = {
   NO_ES_LA_PERSONA: "No era el vendedor (triangulación)",
   RIESGO_ALTO: "Venta frenada por riesgo alto",
   CLAVE_INVALIDA: "Clave equivocada",
+  DEVOLUCION: "Compra anulada con devolución",
 };
 
 interface Datos {

@@ -37,7 +37,7 @@ export function codigoDeError(e: unknown): string | undefined {
   return e instanceof ErrorCliente ? e.codigo : undefined;
 }
 
-export const ESTADOS_FINALES: EstadoOrden[] = ["PAID_OUT", "REJECTED_BY_SELLER", "EXPIRED", "CANCELLED"];
+export const ESTADOS_FINALES: EstadoOrden[] = ["PAID_OUT", "REJECTED_BY_SELLER", "EXPIRED", "CANCELLED", "REFUNDED"];
 
 export function formatoClp(monto: number): string {
   return "$" + Math.round(monto).toLocaleString("es-CL");

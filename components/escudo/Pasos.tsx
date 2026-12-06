@@ -29,6 +29,8 @@ const FINALES: Partial<Record<EstadoOrden, string>> = {
   REJECTED_BY_SELLER: "El vendedor rechazó la orden",
   EXPIRED: "La orden expiró",
   CANCELLED: "La orden fue anulada",
+  REFUND_PENDING: "Compra anulada · devolviendo la plata al comprador",
+  REFUNDED: "Compra anulada · la plata volvió al comprador",
 };
 
 export function Pasos({ estado }: { estado: EstadoOrden }) {

@@ -182,8 +182,9 @@ export function crearServicioPyme(repo: RepositorioVendedores, opciones: Opcione
         titulo: o.titulo,
         estado: o.estado,
         montoClp: o.montoClp,
-        comisionClp: o.comisionClp,
-        netoVendedorClp: o.netoVendedorClp,
+        // Anulada con devolución: no hubo venta ni comisión.
+        comisionClp: o.estado === "REFUNDED" || o.estado === "REFUND_PENDING" ? 0 : o.comisionClp,
+        netoVendedorClp: o.estado === "REFUNDED" || o.estado === "REFUND_PENDING" ? 0 : o.netoVendedorClp,
         creadaEn: o.creadaEn,
         anticipoIvaPendiente: anticipoIvaPendiente(perfil, o),
       }));

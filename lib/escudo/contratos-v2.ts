@@ -137,7 +137,7 @@ export const PAGINAS_V2 = {
 // ---------- Antifraude (fase 2, parte 9) ----------
 
 /** Señales que guarda el antifraude (en .data/antifraude.json, aparte de las órdenes). */
-export type TipoEvento = "CLAVE_INVALIDA" | "QR_INVALIDO" | "PAGADOR_DISTINTO" | "NO_ES_LA_PERSONA" | "RIESGO_ALTO";
+export type TipoEvento = "CLAVE_INVALIDA" | "QR_INVALIDO" | "PAGADOR_DISTINTO" | "NO_ES_LA_PERSONA" | "RIESGO_ALTO" | "DEVOLUCION";
 
 export interface EventoFraude {
   tipo: TipoEvento;

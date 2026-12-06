@@ -69,6 +69,7 @@ export function VistaComprador({ codigo, k }: { codigo: string; k: string }) {
   const [accion, setAccion] = useState<string | null>(null);
   const [aviso, setAviso] = useState<{ tipo: "error" | "info"; texto: string } | null>(null);
   const [verPagoFalso, setVerPagoFalso] = useState(false);
+  const [confirmarDevolucion, setConfirmarDevolucion] = useState(false);
   const segundos = useCuentaRegresiva(qr?.expiraEn);
   const seguridad = useSeguridadV2(codigo, k, orden?.estado); // v2: null con el interruptor apagado
 
@@ -110,6 +111,13 @@ export function VistaComprador({ codigo, k }: { codigo: string; k: string }) {
   const generarQr = () =>
     hacer("qr", async () => {
       setQr(await escudo.generarQr(codigo, k));
+    });
+
+  const devolver = () =>
+    hacer("devolver", async () => {
+      setOrden((await escudo.devolver(codigo, k)).orden);
+      setQr(null);
+      setConfirmarDevolucion(false);
     });
 
   const anular = () =>
@@ -199,6 +207,50 @@ export function VistaComprador({ codigo, k }: { codigo: string; k: string }) {
           )}
           </ConfirmarIdentidad>
         </Tarjeta>
+      )}
+
+      {e === "FUNDED_ESCROW" && (
+        <Tarjeta className="space-y-3">
+          {!confirmarDevolucion ? (
+            <>
+              <p className="font-semibold text-slate-900">¿No se juntaron o te arrepentiste?</p>
+              <p className="text-sm text-slate-600">
+                Mientras no muestres tu QR, puedes anular la compra y recuperar el 100 % de tu plata. Le avisaremos al vendedor.
+              </p>
+              <Boton variante="peligro" onClick={() => setConfirmarDevolucion(true)}>
+                Anular y recuperar mi plata
+              </Boton>
+            </>
+          ) : (
+            <>
+              <Aviso tipo="alerta" titulo="¿Seguro que quieres anular?">
+                Hazlo solo si <b>no tienes el producto</b>. Te devolvemos {formatoClp(orden.montoClp)} y el vendedor verá que anulaste.
+                Anular después de recibir el producto es una estafa y queda registrado.
+              </Aviso>
+              <Boton variante="peligro" cargando={accion === "devolver"} onClick={devolver}>
+                Sí, anular y devolverme {formatoClp(orden.montoClp)}
+              </Boton>
+              <Boton variante="secundario" onClick={() => setConfirmarDevolucion(false)}>
+                No, volver
+              </Boton>
+            </>
+          )}
+        </Tarjeta>
+      )}
+
+      {e === "REFUND_PENDING" && (
+        <Tarjeta>
+          <Cargando texto="Compra anulada. Devolviendo tu plata…" />
+          <Boton variante="secundario" cargando={accion === "devolver"} onClick={devolver}>
+            Reintentar la devolución
+          </Boton>
+        </Tarjeta>
+      )}
+
+      {e === "REFUNDED" && (
+        <Aviso tipo="ok" titulo="Compra anulada: tu plata volvió">
+          Te devolvimos {formatoClp(orden.montoClp)}, sin comisión. Le avisamos al vendedor que no entregue el producto.
+        </Aviso>
       )}
 
       {(e === "QR_VERIFIED" || e === "ESCROW_RELEASED") && (
