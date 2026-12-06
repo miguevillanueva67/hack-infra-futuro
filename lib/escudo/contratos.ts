@@ -193,6 +193,11 @@ export const CODIGOS_ERROR = {
 export type CodigoError = keyof typeof CODIGOS_ERROR;
 
 export class ErrorEscudo extends Error {
+  // En desarrollo (recarga en caliente) puede haber dos copias de esta clase; así un ErrorEscudo de la
+  // copia vieja se sigue reconociendo y no se disfraza de "error inesperado".
+  static [Symbol.hasInstance](valor: unknown): boolean {
+    return valor instanceof Error && valor.name === "ErrorEscudo" && typeof (valor as { codigo?: unknown }).codigo === "string";
+  }
   constructor(
     public readonly codigo: CodigoError,
     mensaje: string,
