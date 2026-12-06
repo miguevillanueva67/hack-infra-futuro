@@ -37,6 +37,11 @@ describe("cliente Payku sandbox (sin llamar a Payku de verdad)", () => {
     expect(JSON.parse(String(llamadas[0].init.body))).toEqual({ transactions: ["trx_1"] });
   });
 
+  it("si la cuenta no tiene escrow, liberarRetencion no falla (Plan B)", async () => {
+    const { c } = config({ status: "failed", type: "Account permissions", message_error: "Not data or your account is not escrow" });
+    await expect(crearProveedorPayku(c).liberarRetencion(["trx_1"])).resolves.toBeUndefined();
+  });
+
   it("pagarAVendedor firma el cuerpo con el token privado y usa un order fijo por orden", async () => {
     const { c, llamadas } = config({ status: "success", identifier_wallet: "wab1", identifier_payout: "mor_1" });
     const r = await crearProveedorPayku(c).pagarAVendedor({ orden: "ESC-1", montoClp: 146250, email: "v@e.cl", asunto: "Liquidación", cuenta });

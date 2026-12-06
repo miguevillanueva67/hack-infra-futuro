@@ -36,7 +36,7 @@
 - Nada. Parte 8 probada con Payku sandbox real (órdenes ESC-GNYPYP: pago y anulación con devolución; ESC-XE8TU3: pago, QR y depósito de $975).
 
 ## Bloqueos
-- Solo falta confirmar en el stand de Payku si la cuenta tiene escrow (si sí: `ESCUDO_PAYKU_RETENCION=payku`). Payku sí entrega el RUT de quien paga.
+- La cuenta de Payku no tiene escrow ("your account is not escrow"): la retención sigue simulada. Si Payku lo habilita: `ESCUDO_PAYKU_RETENCION=payku`. Payku sí entrega el RUT de quien paga.
 
 ## Última prueba
 - Fase 2, 2026-12-06 04:20 · 97 pruebas OK + 1 omitida; con la v2 apagada las rutas nuevas (verificar, seguridad, entrega, alertas) dan 404 y la pantalla del comprador es la de la v1.

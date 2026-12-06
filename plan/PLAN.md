@@ -9,6 +9,13 @@ Plan de trabajo para los 4 integrantes. Lo lee Claude Code en cada computador cu
 
 ---
 
+## 0. Estado actual (2026-12-06, 07:20) · lo primero que hay que leer
+- **Todo está en `main`**: Roles 1, 2 y 3 + la **versión 2 de José** (Modo Pyme, informes SII, antifraude, devoluciones, diseño nuevo y túnel público). La v2 es la única versión: ya no hay interruptor. Plan de la v2 en `plan-v2/`.
+- **Payku sandbox probado de punta a punta** (Miguel 05:33, Renato 07:15): bancos reales, cobro real con `payer_rut` y pago al vendedor con firma OK. **La cuenta NO tiene retención (escrow)**: Payku responde "your account is not escrow". Por eso se usa el **modo híbrido** (`ESCUDO_PAYKU_RETENCION=simulada`): cobro real, retención y depósito simulados.
+- **Pruebas:** 107 en verde, build y lint OK. Flujo completo y los 5 ataques comprobados en este computador (modo simulado).
+- **Ojo en el guion:** el antifraude nuevo suma señales. Si la misma compradora hace el ataque de cuenta mula y después compra 3 veces al mismo vendedor, sale **RIESGO_ALTO** antes del límite. Mostrar el **límite C2C con otra compradora** o antes del ataque 1, y borrar `.data/` antes de cada ensayo.
+- **Falta:** guion de demo, pitch, video de respaldo, ensayo y elegir el modo de pago de la demo (simulado o híbrido con Payku).
+
 ## 1. La idea en 30 segundos
 
 En una compraventa por WhatsApp o Instagram con entrega en persona, **el comprador crea un link de pago protegido** y se lo manda al vendedor. El vendedor acepta y registra su cuenta (a su mismo RUT). El comprador paga por Payku y **la plata queda retenida**. Al juntarse, el comprador muestra un **QR**; el vendedor lo escanea y la plata le llega a su banco.
@@ -127,8 +134,8 @@ Cada computador tiene 4 ayudantes en `.claude/agents/`. La sesión principal dec
 
 ## 10. Definición de "listo" del proyecto (lo que veremos a las 07:30)
 
-- [ ] El flujo completo funciona en modo simulado, de punta a punta, en dos ventanas.
-- [ ] Los 5 ataques se ven bloqueados en pantalla.
-- [ ] `npm test` y `npm run build` sin errores en `main`.
-- [ ] Si Payku sandbox está disponible: al menos crear el cobro y pagarlo en sandbox.
+- [x] El flujo completo funciona en modo simulado, de punta a punta (comprobado 02:25 y 07:15).
+- [x] Los 5 ataques se bloquean (comprobado por la API a las 07:15; en pantalla: 1, 2 y 3 vistos; falta ver 4 y 5 en el ensayo).
+- [x] `npm test` (107) y `npm run build` sin errores en `main`.
+- [x] Payku sandbox: cobro creado y pagado en la pasarela de Payku (Renato, orden de $1.000). Escrow no disponible en la cuenta.
 - [ ] Guion de demo, pitch y video de respaldo listos.

@@ -18,11 +18,16 @@ Fuente: documentación oficial de Payku Chile (OpenAPI v2.1.01, https://docs.pay
 
 **Datos de prueba del sandbox:** tarjeta VISA 4051 8856 0044 6623 (CVV 123) aprueba; MASTERCARD 5186 0595 5959 0568 rechaza. Si pide RUT y clave: 11.111.111-1 / 123. En payout, montos 1000, 2000 o 3000 se aprueban solos y 1500, 2500 o 3500 se rechazan solos.
 
-## Confirmado en sandbox (2026-12-06)
+## Probado contra el sandbox real (2026-12-06 02:35, cuenta "Dummy CLP")
+- `GET /api/banks?currency=clp`: OK, 25 bancos.
+- `POST /api/transaction` con Fintoc (19) y `payer_rut`: OK, devuelve `id`, `url` y estado `register`; al consultarlo queda `pending`.
+- `POST /api/wallet/payout` con nuestra firma `Sign` y monto 1000: **OK** (`status: success`, `identifier_payout`). La firma funciona.
+- `POST /api/escrow`: **falla**: "your account is not escrow". Nuestra cuenta no tiene retención. Plan B: `liberarRetencion` no hace nada en sandbox; la retención se muestra con el simulador. Para tenerla de verdad hay que pedirle a Payku que habilite escrow.
+
+## Confirmado en la app (2026-12-06, PC de José)
 - El cobro real funciona y Payku devuelve el RUT de quien pagó (control anti cuenta mula OK).
 - Bancos con código de 4 dígitos ("0012"): la app los acepta.
-- Probado de punta a punta en modo híbrido: pago → retenida → QR → depósito, y pago → anulación con devolución (simulada).
+- De punta a punta en modo híbrido: pago → retenida → QR → depósito, y pago → anulación con devolución (simulada).
 
-## Aún por confirmar con Payku (stand)
-1. ¿Nuestra cuenta sandbox tiene **escrow** habilitado? Sin eso, `/api/escrow` no sirve y la retención se muestra con el simulador.
-2. ¿El payout también funciona en sandbox con nuestra cuenta (saldo en wallet)?
+## Pendiente con Payku (stand)
+- Pedir que habiliten **escrow** en la cuenta; con eso, `ESCUDO_PAYKU_RETENCION=payku`.

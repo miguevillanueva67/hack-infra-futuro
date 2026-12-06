@@ -1,6 +1,6 @@
 # Estado · Rol 4 · Mercado, legal, pruebas y demo
 
-**Rama:** `main` · **Persona:** el orquestador · **Última actualización:** 2026-12-06 02:35
+**Rama:** `main` · **Persona:** el orquestador · **Última actualización:** 2026-12-06 07:20
 
 **Situación:** TRABAJANDO
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA INTEGRAR · LISTO PARA DEMO -->
@@ -12,7 +12,7 @@
 - C2 · `pruebas/flujo-completo.test.ts`: activa en `main` desde la integración (02:30). Flujo feliz y los 5 ataques con el simulador real del Rol 1: en verde.
 
 ## En curso
-- D · Guion de demo y pitch (desde las 06:30, cuando estén las pantallas).
+- D · Guion de demo y pitch: **pendiente**. Debe incluir los pasos nuevos de la v2 (declaración del vendedor, frase de seguridad, confirmación de identidad antes del QR) y mostrar el límite C2C antes del ataque de cuenta mula (o con otra compradora), porque el antifraude suma señales.
 
 ## Bloqueos
 - Ninguno.
