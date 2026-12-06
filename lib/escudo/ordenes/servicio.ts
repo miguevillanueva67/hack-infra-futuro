@@ -53,7 +53,7 @@ export function normalizarToken(token: string): string {
 const TIPOS_CUENTA: Record<number, string> = { 1: "Cuenta Corriente", 2: "Cuenta Vista", 3: "Cuenta de Ahorro" };
 
 export function resumirCuenta(cuenta: CuentaBancaria): string {
-  const tipo = cuenta.codigoBanco === "012" && cuenta.tipo === 2 ? "CuentaRUT" : TIPOS_CUENTA[cuenta.tipo];
+  const tipo = cuenta.codigoBanco.replace(/^0+/, "") === "12" && cuenta.tipo === 2 ? "CuentaRUT" : TIPOS_CUENTA[cuenta.tipo];
   return `${nombreBanco(cuenta.codigoBanco)} · ${tipo} ····${cuenta.numero.slice(-4)}`;
 }
 

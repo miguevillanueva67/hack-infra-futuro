@@ -18,5 +18,6 @@ export const BANCOS: readonly { codigo: string; nombre: string }[] = [
 ];
 
 export function nombreBanco(codigo: string): string {
-  return BANCOS.find((b) => b.codigo === codigo)?.nombre ?? `Banco ${codigo}`;
+  const sinCeros = (c: string) => c.replace(/^0+/, "");
+  return BANCOS.find((b) => sinCeros(b.codigo) === sinCeros(codigo))?.nombre ?? `Banco ${codigo}`;
 }

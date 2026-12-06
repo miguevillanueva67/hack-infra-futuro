@@ -1,6 +1,6 @@
 # Estado · Rol 2 · Órdenes (el cerebro)
 
-**Rama:** `escudo/ordenes` · **Persona:** Renato (pipengo) · **Última actualización:** 2026-12-06 02:17
+**Rama:** `escudo/ordenes` · **Persona:** Renato (pipengo) · **Última actualización:** 2026-12-06 07:05 
 
 **Situación:** LISTO PARA INTEGRAR
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA INTEGRAR · LISTO PARA DEMO -->
@@ -12,6 +12,7 @@
 - `lib/escudo/ordenes/servicio.test.ts`: flujo feliz + 5 ataques + doble liberación en paralelo + falla y reintento de depósito + QR expirado/inválido + expiración + rechazar/cancelar.
 - 02:16 · **Arreglo pedido (ataque 1):** `sincronizarPago` revisa el pagador **antes** del estado, así que un cobro `"rechazado"` por otro RUT lanza PAGADOR_DISTINTO sin cambiar la orden; si después paga el comprador, avanza a FUNDED_ESCROW. El proveedor falso ahora rechaza igual que el simulador del Rol 1. Pruebas nuevas incluidas.
 - 02:16 · Códigos de banco se comparan rellenando a 4 dígitos ("012" = "0012"), para que funcione con el simulador y con Payku sandbox.
+- 07:05 · **Payku sandbox (tarea nueva):** claves del sandbox en `.env.local` (no subidas). `sandbox.test.ts` en verde: 25 bancos reales (códigos de 4 dígitos) y cobro creado con `payer_rut` por Fintoc (19), estado `pendiente`. App con `ESCUDO_PAYKU_MODO=sandbox` y `ESCUDO_PAYKU_RETENCION=simulada`: crear → declaración → aceptar crea cobro real en Payku (PAYMENT_PENDING con URL de pago de Payku) y la cuenta se ve "BancoEstado · CuentaRUT ····5432". 07:15 · **Flujo completo en sandbox OK** (orden ESC-EMVZQU, $1.000): pagado en la pasarela de Payku → FUNDED_ESCROW reconocido por consulta → QR → PAID_OUT (retención y depósito simulados, modo híbrido). Segundo `liberar` → ESTADO_INVALIDO. Falta solo confirmar en el stand si la cuenta tiene escrow (para `ESCUDO_PAYKU_RETENCION=payku`).
 - API completa según el contrato: `app/api/escudo/ordenes/**` y `app/api/escudo/bancos`. Validación con zod; respuestas `{ ok, data }` / `{ ok:false, error }` con el HTTP de `CODIGOS_ERROR`. Probada en vivo con `next start`.
 
 ## En curso
