@@ -22,11 +22,10 @@ Desde el 2026-12-06 construimos el **Escudo de Pago Protegido** (track 03, Finte
 - Ayudantes en `.claude/agents/`: `lector` (Haiku, leer), `arquitecto` (Opus, razonar y revisar), `constructor` (Sonnet, construir), `probador` (Sonnet, probar).
 - Nunca dinero real ni datos reales de personas: modo `simulado` o sandbox de Payku, con datos ficticios.
 
-## Versión 2 en curso: Modo Pyme y cumplimiento SII ("plan v2")
-En la rama `v2/nivel-2`, en esta misma carpeta. La trabaja José solo, como su propio orquestador, y queda en el pull request en borrador #1 hasta que él decida unirla.
-- Si alguien dice **"seguir plan v2"** (también `/goal seguir plan v2`), usa la skill `seguir-plan-v2`. Plan en `plan-v2/PLAN.md`; avance en `plan-v2/estado.md`.
-- Todo lo nuevo va detrás de `NEXT_PUBLIC_ESCUDO_V2=1`: apagado, la app es la versión 1. Nunca subir a `main` sin que José lo pida.
-- Fase 2 (partes 8 y 9, aprobada el 2026-12-06): Payku sandbox real y antifraude (link falso, triangulación, operaciones sospechosas). Las claves de Payku las pega José en `.env.local`; Claude nunca las escribe ni las muestra.
+## La app es la versión 2: Modo Pyme, cumplimiento SII y antifraude
+Desde el 2026-12-06 la v2 está en `main` (pull request #1) y es **la única versión que se ve**: la v1 es trabajo pasado. Ya no hay interruptor (`NEXT_PUBLIC_ESCUDO_V2` no se usa; `v2Activa()` siempre responde que sí).
+- Plan e historia en `plan-v2/PLAN.md` y `plan-v2/estado.md`; skill `seguir-plan-v2`.
+- Pendiente: la prueba real con Payku sandbox (parte 8). Las claves de Payku las pega José en `.env.local`; Claude nunca las escribe ni las muestra. Mientras tanto, la demo usa el cobro simulado.
 
 ## Qué hay en el proyecto
 - `app/api/mcp/route.ts`: nuestro servidor MCP. Herramientas: `buscar_web`, `leer_pagina` (Firecrawl) y `consultar_croma` (pendiente).

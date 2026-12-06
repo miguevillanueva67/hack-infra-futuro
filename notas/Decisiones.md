@@ -19,3 +19,4 @@
 - 2026-12-06: **Sin entrevistas.** El equipo decidió no hacerlas: el problema se respalda con cifras con fuente (`docs/escudo/mercado.md`). Si el jurado pregunta, se dice con honestidad que validar con usuarios es el siguiente paso.
 - 2026-12-06: **Payku sandbox lo hace Renato** en lugar de Miguel (stand de Payku, claves en `.env.local` y prueba real). Miguel ya no toca `lib/escudo/pagos/**`.
 - 2026-12-06: **Presentamos la versión 2** y la unimos a `main` (José). La prueba real con Payku sandbox queda pendiente para después: por ahora la demo usa el cobro simulado. Si hay que volver atrás, se usa el botón "Revert" del pull request #1 en GitHub (nunca `push --force`).
+- 2026-12-06: **La v2 es la única versión de la app** (José). Se quitó el interruptor `NEXT_PUBLIC_ESCUDO_V2`: la v2 está siempre encendida y la v1 queda como trabajo pasado.
