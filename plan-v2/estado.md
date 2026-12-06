@@ -30,17 +30,15 @@
 - Parte 6: informes.ts (informe anual, nómina RUT;DV y usuarios, con pruebas), rutas /api/escudo/v2/plataforma/* y página /escudo/plataforma. La clave se escribe en la página y viaja en el encabezado x-clave-plataforma, no en la dirección web (para que no quede en registros).
 - Parte 7: prueba final pruebas/v2-modo-pyme.test.ts (Nivel 1 → techo → Pyme, Pyme no al día con anticipo de IVA, informes cuadran); navegador con la v2 encendida y apagada; con la v2 apagada /escudo/pyme, /escudo/ventas y /escudo/plataforma dan 404 (se corrigió: antes daban 200).
 - Parte 9: antifraude detrás del interruptor: riesgo.ts (puntaje bajo/medio/alto que solo cuenta compras pagadas, para que órdenes falsas no inflen señales), antifraude.ts (señales en .data/antifraude.json, bloqueo de QR tras 5 fallos en 15 min, RIESGO_ALTO al aceptar), frase de seguridad por orden, verificador público /escudo/verificar (no regala la frase, solo dice si coincide; límite por IP), aviso antiestafa al vendedor, confirmación de identidad antes del QR (contra triangulación; solo con plata retenida), botón de pago solo hacia Payku o el simulador, y Alertas de fraude en /escudo/plataforma. Diseño revisado por el arquitecto (7 ajustes aplicados).
-- Parte X: x
 
 ## En curso
-- x
+- Parte 8 · Payku sandbox real. Listo sin claves: modo híbrido (`lib/escudo/pagos/hibrido.ts`, `ESCUDO_PAYKU_RETENCION`), indicador "Cobro / Retención" en pantalla, ids de Payku en el historial y pruebas. Falta: que José pegue `PAYKU_PUBLIC_TOKEN` y `PAYKU_PRIVATE_TOKEN` en `.env.local`, la prueba real (`sandbox.test.ts`), el pago de prueba en Payku y la venta completa con `ESCUDO_PAYKU_MODO=sandbox`.
 
 ## Bloqueos
 - Parte 8: faltan las claves del sandbox de Payku (las pega José en `.env.local`) y confirmar en el stand si la cuenta tiene escrow.
 
 ## Última prueba
 - Fase 2, 2026-12-06 04:20 · 97 pruebas OK + 1 omitida; con la v2 apagada las rutas nuevas (verificar, seguridad, entrega, alertas) dan 404 y la pantalla del comprador es la de la v1.
-- Parte X: x
 - Parte 9: 2026-12-06 04:10 · 95 pruebas OK + 1 omitida, eslint limpio, build OK; navegador: frase igual en comprador y vendedor, confirmación de identidad con No → aviso y alerta registrada, verificador con frase correcta.
 - Parte 7: 2026-12-06 03:50 · 78 pruebas OK + 1 omitida, eslint limpio, build OK; v2 encendida: declaración, asistente Pyme, Mis ventas y plataforma OK; v2 apagada: v1 igual y rutas v2 en 404.
 - Parte 6: 2026-12-06 03:41 · 75 pruebas OK + 1 omitida, build OK; en modo producción: sin clave → Acceso solo para la plataforma; con clave → informes y CSV.
