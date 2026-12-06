@@ -1,6 +1,6 @@
 // Cliente de Payku SANDBOX (des.payku.cl). Nunca producción ni dinero real.
-// Endpoints tomados de docs/Especificacion_Proyecto_Para_Claude.pdf (sección 6).
-// Lo marcado "POR CONFIRMAR" hay que validarlo con la documentación que entregue Payku en el evento.
+// Basado en la documentación oficial de Payku Chile (OpenAPI v2.1.01, docs.payku.com), resumida en DOCS-PAYKU.md.
+// Ojo: Payku a veces responde HTTP 200 con { status: "failed" }: siempre revisamos el cuerpo.
 import { createHmac } from "node:crypto";
 import { ErrorEscudo, type ProveedorPagos } from "../contratos";
 import { normalizarRut } from "../rut";
@@ -16,8 +16,8 @@ export interface ConfigPayku {
 
 export function configDesdeEntorno(): ConfigPayku {
   const baseUrl = (process.env.PAYKU_BASE_URL || "https://des.payku.cl").replace(/\/+$/, "");
-  if (baseUrl.includes("api.payku.cl")) {
-    // Candado: esta app solo puede hablar con el sandbox.
+  if (new URL(baseUrl).hostname !== "des.payku.cl") {
+    // Candado: esta app solo puede hablar con el sandbox (producción es app.payku.cl).
     throw new ErrorEscudo("PROVEEDOR_FALLO", "Configuración bloqueada: solo se permite el sandbox de Payku (des.payku.cl).");
   }
   return {
@@ -29,17 +29,33 @@ export function configDesdeEntorno(): ConfigPayku {
   };
 }
 
-/** Firma del módulo Wallet/Payout. POR CONFIRMAR: asumimos HMAC-SHA256 (hex) del cuerpo JSON con el token privado. */
-export function firmar(cuerpo: string, tokenPrivado: string): string {
-  return createHmac("sha256", tokenPrivado).update(cuerpo).digest("hex");
+/**
+ * Firma "Sign" de Payku: ruta codificada como URL + "&" + parámetros ordenados por nombre
+ * en formato clave=valor (se omiten los que son objetos o listas), con HMAC-SHA256 y el token privado.
+ */
+export function firmar(ruta: string, datos: Record<string, unknown>, tokenPrivado: string): string {
+  const ordenados: Record<string, string> = {};
+  for (const clave of Object.keys(datos).sort()) {
+    const valor = datos[clave];
+    if (valor !== null && typeof valor === "object") continue;
+    if (valor === undefined) continue;
+    ordenados[clave] = String(valor);
+  }
+  const texto = `${encodeURIComponent(ruta)}&${new URLSearchParams(ordenados).toString()}`;
+  return createHmac("sha256", tokenPrivado).update(texto).digest("hex");
 }
 
-/** Traduce los estados de Payku a los nuestros. POR CONFIRMAR los nombres exactos. */
+/** Payku usa códigos de banco de 4 dígitos ("0012"); nosotros aceptamos también "012". */
+export function codigoBancoPayku(codigo: string): string {
+  return codigo.padStart(4, "0");
+}
+
+/** Estados de un cobro en Payku: register, pending, success, rejected, refunded partial, refunded. */
 export function traducirEstado(estado: unknown): "pendiente" | "pagado" | "rechazado" {
   const e = String(estado ?? "").toLowerCase();
-  if (["success", "paid", "pagado", "approved", "aprobado", "completed"].includes(e)) return "pagado";
-  if (["failed", "rejected", "rechazado", "cancelled", "canceled", "expired", "error"].includes(e)) return "rechazado";
-  return "pendiente";
+  if (e === "success") return "pagado";
+  if (["rejected", "refunded", "refunded partial", "failed"].includes(e)) return "rechazado";
+  return "pendiente"; // register, pending
 }
 
 export function crearProveedorPayku(config: ConfigPayku = configDesdeEntorno()): ProveedorPagos {
@@ -55,7 +71,7 @@ export function crearProveedorPayku(config: ConfigPayku = configDesdeEntorno()):
     if (texto !== undefined) headers["Content-Type"] = "application/json";
     if (conFirma) {
       if (!config.tokenPrivado) throw new ErrorEscudo("PROVEEDOR_FALLO", "Falta PAYKU_PRIVATE_TOKEN en .env.local.");
-      headers.Sign = firmar(texto ?? "", config.tokenPrivado);
+      headers.Sign = firmar(ruta.split("?")[0], (cuerpo ?? {}) as Record<string, unknown>, config.tokenPrivado);
     }
     let respuesta: Response;
     try {
@@ -69,11 +85,13 @@ export function crearProveedorPayku(config: ConfigPayku = configDesdeEntorno()):
     } catch {
       // Payku respondió algo que no es JSON
     }
-    if (!respuesta.ok) {
-      // Nunca incluimos claves ni headers en el mensaje
-      throw new ErrorEscudo("PROVEEDOR_FALLO", `Payku respondió ${respuesta.status} en ${metodo} ${ruta}.`);
+    const objeto = (datos && typeof datos === "object" ? datos : {}) as Record<string, unknown>;
+    if (!respuesta.ok || objeto.status === "failed") {
+      // Nunca incluimos claves ni headers en el mensaje; sí el error que explica Payku
+      const detalle = typeof objeto.message_error === "string" ? `: ${objeto.message_error.slice(0, 200)}` : "";
+      throw new ErrorEscudo("PROVEEDOR_FALLO", `Payku respondió ${respuesta.status} en ${metodo} ${ruta}${detalle}.`);
     }
-    return (datos && typeof datos === "object" ? datos : {}) as Record<string, unknown>;
+    return objeto;
   }
 
   return {
@@ -85,27 +103,35 @@ export function crearProveedorPayku(config: ConfigPayku = configDesdeEntorno()):
         order: p.orden,
         subject: p.asunto,
         amount: p.montoClp,
+        currency: "CLP",
         payment: config.medioPago,
-        payer_rut: normalizarRut(p.pagadorRut),
         urlreturn: p.urlRetorno,
         ...(p.urlNotificacion ? { urlnotify: p.urlNotificacion } : {}),
+        // payer_rut va dentro de additional_parameters y es obligatorio con Fintoc (19), Floid (26) y Etpay (4)
+        additional_parameters: { order_ext: p.orden, payer_rut: normalizarRut(p.pagadorRut) },
       });
-      const pagoId = r.id ?? r.transaction_id;
-      const urlPago = r.url ?? r.payment_url;
+      const pagoId = r.id;
+      const urlPago = r.url;
       if (!pagoId || !urlPago) throw new ErrorEscudo("PROVEEDOR_FALLO", "Payku no devolvió id o url del cobro.");
       return { pagoId: String(pagoId), urlPago: String(urlPago) };
     },
 
     async consultarCobro(pagoId) {
-      // POR CONFIRMAR: endpoint de estado.
       const r = await llamar("GET", `/api/transaction/${encodeURIComponent(pagoId)}`);
-      const estado = traducirEstado(r.status ?? r.estado);
-      const rut = r.payer_rut ?? (r.payment as Record<string, unknown> | undefined)?.payer_rut;
-      return rut ? { estado, pagadorRut: normalizarRut(String(rut)) } : { estado };
+      const estado = traducirEstado(r.status);
+      // Payku entrega el RUT de quien pagó en payment.additional_parameters.identificador (cuando el medio lo informa)
+      const pago = r.payment as { additional_parameters?: Record<string, unknown> } | undefined;
+      const rut = pago?.additional_parameters?.identificador;
+      return typeof rut === "string" && rut ? { estado, pagadorRut: normalizarRut(rut) } : { estado };
     },
 
     async liberarRetencion(pagoIds) {
-      await llamar("POST", "/api/escrow", { transactions: pagoIds });
+      // Solo funciona en cuentas "escrow" autorizadas por Payku.
+      const r = await llamar("POST", "/api/escrow", { transactions: pagoIds });
+      const lista = Array.isArray(r.transactions) ? (r.transactions as { status?: string }[]) : [];
+      if (lista.some((t) => t.status === "not found")) {
+        throw new ErrorEscudo("PROVEEDOR_FALLO", "Payku no encontró el cobro para liberar la retención.");
+      }
     },
 
     async pagarAVendedor(p) {
@@ -122,24 +148,21 @@ export function crearProveedorPayku(config: ConfigPayku = configDesdeEntorno()):
           email: p.email,
           accountbank_name: p.cuenta.titular,
           accountbank_rut: normalizarRut(p.cuenta.rut),
-          accountbank_sbif: p.cuenta.codigoBanco,
-          accountbank_type: p.cuenta.tipo,
+          accountbank_sbif: codigoBancoPayku(p.cuenta.codigoBanco),
+          accountbank_type: String(p.cuenta.tipo),
           accountbank_num: p.cuenta.numero,
         },
         true,
       );
-      const payoutId = r.id ?? r.payout_id;
+      const payoutId = r.identifier_payout;
       if (!payoutId) throw new ErrorEscudo("PROVEEDOR_FALLO", "Payku no devolvió el id del pago al vendedor.");
       return { payoutId: String(payoutId) };
     },
 
     async listarBancos() {
       const r = await llamar("GET", "/api/banks?currency=clp");
-      const lista = (Array.isArray(r) ? r : (r.data ?? r.banks ?? [])) as Record<string, unknown>[];
-      return lista.map((b) => ({
-        codigo: String(b.sbif ?? b.code ?? b.codigo ?? b.id ?? ""),
-        nombre: String(b.name ?? b.nombre ?? ""),
-      }));
+      const lista = (Array.isArray(r.banks) ? r.banks : []) as { code?: string; name?: string }[];
+      return lista.map((b) => ({ codigo: String(b.code ?? ""), nombre: String(b.name ?? "") }));
     },
   };
 }

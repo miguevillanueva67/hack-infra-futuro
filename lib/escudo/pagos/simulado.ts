@@ -168,7 +168,8 @@ export const proveedorSimulado: ProveedorPagos = {
 };
 
 function validarCuenta(cuenta: CuentaBancaria): void {
-  if (!BANCOS_SIMULADOS.some((b) => b.codigo === cuenta.codigoBanco)) {
+  // Acepta "012" o "0012" (Payku usa 4 dígitos)
+  if (!BANCOS_SIMULADOS.some((b) => b.codigo.padStart(4, "0") === cuenta.codigoBanco.padStart(4, "0"))) {
     throw new ErrorEscudo("PROVEEDOR_FALLO", "El banco de la cuenta no está en la lista.");
   }
   if (!/^\d{1,12}$/.test(cuenta.numero)) {

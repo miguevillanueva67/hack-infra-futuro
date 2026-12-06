@@ -1,19 +1,23 @@
 # Payku: lo que usamos (resumen, sin claves)
 
-Fuente por ahora: `docs/Especificacion_Proyecto_Para_Claude.pdf`, sección 6. **No encontramos documentación pública de Payku en internet**: lo marcado "POR CONFIRMAR" hay que preguntarlo en el stand de Payku.
+Fuente: documentación oficial de Payku Chile (OpenAPI v2.1.01, https://docs.payku.com/), que nos pasó Miguel el 2026-12-06.
 
-- Sandbox: `https://des.payku.cl` (el código **se niega** a usar producción `api.payku.cl`).
-- Autenticación: `Authorization: Bearer <PAYKU_PUBLIC_TOKEN>`.
-- Crear cobro: `POST /api/transaction` con `email, order, subject, amount, payment (19 Fintoc, 26 Floid, 4 Etpay), payer_rut, urlreturn, urlnotify`.
-- Liberar retención: `POST /api/escrow` con `{ "transactions": ["<id>"] }`. Requiere que la cuenta tenga **escrow habilitado**.
-- Pagar al vendedor: `POST /api/wallet/payout` con `amount, currency, order, subject, email, accountbank_name, accountbank_rut, accountbank_sbif, accountbank_type, accountbank_num` y header `Sign`.
-- Bancos: `GET /api/banks?currency=clp`.
+- **Sandbox:** `https://des.payku.cl/api`. Producción es `app.payku.cl`: el código **se niega** a usar cualquier host que no sea `des.payku.cl`.
+- **Autenticación:** `Authorization: Bearer <PAYKU_PUBLIC_TOKEN>`.
+- **Ojo:** Payku a veces responde HTTP 200 con `{"status":"failed"}`. El cliente revisa siempre el cuerpo.
 
-## POR CONFIRMAR con Payku
-1. Endpoint para **consultar el estado** de un cobro (usamos `GET /api/transaction/{id}`).
-2. Nombres de los estados que devuelve (aceptamos `success/paid/approved` = pagado; `failed/rejected/expired` = rechazado).
-3. Cómo se calcula **`Sign`** (usamos HMAC-SHA256 en hex del cuerpo JSON con el token privado).
-4. Nombres de campos de la respuesta (`id`/`url` al crear, `payer_rut` al consultar).
-5. Si el sandbox tiene **escrow** y si `payer_rut` funciona con Fintoc/Floid/Etpay.
+| Qué | Endpoint | Detalle |
+|---|---|---|
+| Crear cobro | `POST /api/transaction` | `email, order, subject, amount, currency, payment, urlreturn, urlnotify`. **`payer_rut` va dentro de `additional_parameters`** y es obligatorio con 19 Fintoc, 26 Floid, 4 Etpay. Responde `{status, id, url}` |
+| Estado del cobro | `GET /api/transaction/{id}` | `status`: register, pending, success, rejected, refunded. RUT de quien pagó (si el medio lo informa) en `payment.additional_parameters.identificador` |
+| Liberar retención | `POST /api/escrow` | `{"transactions": ["trx..."]}`. **Solo cuentas escrow autorizadas por Payku.** Responde estado por cobro: not found, pending, liquidate, pending for deposit, paid |
+| Pagar al vendedor | `POST /api/wallet/payout` | Header `Sign`. `accountbank_sbif` de 4 dígitos (`0012` BancoEstado), `accountbank_type` "1/2/3". Responde `identifier_payout` |
+| Bancos | `GET /api/banks?currency=clp` | `{status, banks: [{code, name}]}` con códigos de 4 dígitos |
 
-Cada punto se cambia en un solo lugar: `lib/escudo/pagos/payku.ts`.
+**Firma `Sign`:** `encodeURIComponent(ruta) + "&" + parámetros ordenados por nombre (clave=valor, sin objetos)`, HMAC-SHA256 con el token privado. Probado contra el ejemplo oficial (`d891663...`).
+
+**Datos de prueba del sandbox:** tarjeta VISA 4051 8856 0044 6623 (CVV 123) aprueba; MASTERCARD 5186 0595 5959 0568 rechaza. Si pide RUT y clave: 11.111.111-1 / 123. En payout, montos 1000, 2000 o 3000 se aprueban solos y 1500, 2500 o 3500 se rechazan solos.
+
+## Aún por confirmar con Payku (stand)
+1. ¿Nuestra cuenta sandbox tiene **escrow** habilitado? Sin eso, `/api/escrow` no sirve y la retención se muestra con el simulador.
+2. ¿El payout también funciona en sandbox con nuestra cuenta (saldo en wallet)?
