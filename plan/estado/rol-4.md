@@ -1,17 +1,18 @@
 # Estado · Rol 4 · Mercado, legal, pruebas y demo
 
-**Rama:** `main` · **Persona:** el orquestador · **Última actualización:** 2026-12-06 02:15
+**Rama:** `main` · **Persona:** el orquestador · **Última actualización:** 2026-12-06 02:35
 
 **Situación:** TRABAJANDO
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA INTEGRAR · LISTO PARA DEMO -->
 
 ## Hecho
 - A · `docs/escudo/mercado.md`: cifras de fraude con fuente, tabla de competencia (Trado, Pulga, Dily, 2x3), plantilla de entrevistas y "por qué nosotros".
+- B · `docs/escudo/legal.md` (con el `arquitecto`): afirmaciones confirmadas y dudosas, frases que sí y que no se dicen en el pitch. Cambios: la Ley 21.719 se postergó al 15-10-2027; "no tocamos la plata" es dudoso y no se dice; la Ley 21.713 obliga a plataformas a pedir inicio de actividades o una declaración (siguiente paso para una versión real).
 - C1 · `pruebas/datos-prueba.ts`: 4 personas ficticias (compradora, vendedor, estafador, vendedora habitual) con RUT válidos solo en su forma, correos `@ejemplo.cl` y cuentas inventadas.
 - C2 · `pruebas/flujo-completo.test.ts`: escrita y probada en una copia que junta los Roles 1 y 2 (rama local `integracion/prueba-1-2`, aún no está en `main`). Resultado: 49 de 50 pruebas en verde. La que falla es el ataque 1 (PAGADOR_DISTINTO no aparece con el simulador real): se le pidió el arreglo al Rol 2 en `plan/rol-2-ordenes.md`.
 
 ## En curso
-- B · Revisión legal (`docs/escudo/legal.md`) con el ayudante `arquitecto`.
+- D · Guion de demo y pitch (desde las 06:30, cuando estén las pantallas).
 
 ## Bloqueos
 - Entrevistas: las hace una persona en la hackatón (plantilla en `docs/escudo/mercado.md`, sección 3).

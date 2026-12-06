@@ -24,7 +24,7 @@ Lo nuestro se diferencia, y **la demo tiene que mostrarlo**:
 2. **La cuenta del vendedor debe estar a su mismo RUT:** no se puede desviar la plata a un tercero.
 3. **Liberación con QR que nunca paga dos veces:** escanear dos veces no duplica el pago.
 4. **Cumplimiento desde el diseño:** venta ocasional sin fricción y aviso automático de pasar a Modo Pyme al superar el techo.
-5. **Construido sobre Payku** (PSP regulado): nosotros no tocamos la plata.
+5. **Construido sobre Payku**, proveedor de pagos: el cobro, la retención y el depósito los hace Payku.
 
 El Rol 4 confirma con entrevistas reales si esto le importa a la gente.
 
@@ -119,8 +119,8 @@ Cada computador tiene 4 ayudantes en `.claude/agents/`. La sesión principal dec
 - **Nunca datos reales de personas** en pruebas ni en la demo: usar los RUT y cuentas ficticios de `pruebas/datos-prueba.ts` (Rol 4). Los RUT de prueba son válidos solo en su forma, y pueden coincidir con alguien real: no publicarlos como si fueran de una persona.
 - **Claves:** solo en `.env.local`. Nunca en el código, las notas, el chat del equipo ni un commit. Las claves del sandbox de Payku las pega una persona, no Claude.
 - **Claude no escribe contraseñas ni datos bancarios reales en formularios.** Las cuentas y accesos de Payku los gestiona una persona del equipo.
-- **Ley Fintec (Ley 21.521) y CMF:** no custodiamos fondos; la retención la hace Payku como proveedor de pagos. En el pitch, decir "operamos sobre Payku" y no "guardamos tu plata".
-- **Datos personales (Ley 19.628, y la Ley 21.719 cuando entre en vigencia):** pedir solo lo necesario, no escribir RUT ni cuentas completas en los registros, mostrar la cuenta enmascarada.
+- **Ley Fintec (Ley 21.521) y CMF:** la retención la hace Payku como proveedor de pagos. En el pitch, decir "operamos sobre Payku" y nunca "guardamos tu plata", "no tocamos la plata" ni "estamos regulados por la CMF" (ver `docs/escudo/legal.md`: es dudoso, porque el PDF pasa la plata por un wallet nuestro en Payku).
+- **Datos personales (Ley 19.628; la Ley 21.719 rige desde el 15-10-2027, por la Ley 21.855):** pedir solo lo necesario, no escribir RUT ni cuentas completas en los registros, mostrar la cuenta enmascarada.
 - **Prevención de lavado (UAF) y verificación de identidad:** la operación real exigiría verificación reforzada y reportes. Hoy es una demo: decirlo como "siguiente paso".
 - **Tributario (SII):** las afirmaciones del PDF sobre venta ocasional sin inicio de actividades y el umbral de abonos **deben verificarse con fuente** (Rol 4) antes de decirlas en el pitch. Presentarlas como orientación, no como asesoría.
 - **Competencia y marcas:** comparar con Trado, Pulga o Dily solo con datos públicos y verificables. No usar sus logos. No decir que Payku nos respalda más allá de ser el sponsor cuya API usamos.
