@@ -166,6 +166,8 @@ export interface Verificacion {
   compradorRut?: string; // enmascarado
   vendedorRut?: string; // enmascarado
   frase?: string;
+  /** El link pegado es de otro sitio (posible phishing), aunque el código exista. Con esto no se envían más datos. */
+  dominioAjeno?: string;
 }
 
 /** Lo que ve el comprador antes de mostrar el QR (contra la triangulación). */

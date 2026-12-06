@@ -2,6 +2,7 @@ import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { getFirecrawl } from "@/lib/firecrawl";
 import { agregarANota, leerNota, listarNotas } from "@/lib/notas";
+import { hostsPropios, resumirParaAgente, verificarTexto } from "@/lib/escudo/v2/verificar-link";
 
 // Servidor MCP del equipo. Cualquier agente (Claude, ElevenLabs, etc.)
 // se conecta a https://<tu-app>.vercel.app/api/mcp y puede usar estas herramientas.
@@ -87,6 +88,31 @@ const handler = createMcpHandler(
         const contenido = nota ? await leerNota(nota) : null;
         const texto = contenido ?? `Notas disponibles: ${(await listarNotas()).join(", ")}`;
         return { content: [{ type: "text", text: texto }] };
+      },
+    );
+
+    // Herramienta extra: ¿es real este link del Escudo de Pago? Mismo verificador que /escudo/verificar.
+    // Nunca devuelve la frase de seguridad, ni claves, ni RUT completos.
+    server.registerTool(
+      "verificar_link",
+      {
+        title: "Verificar un link del Escudo de Pago",
+        description:
+          "Revisa si un link o código de compra protegida del Escudo de Pago (ESC-XXXXXX) es real, si es de nuestro sitio y si la plata está retenida. " +
+          "Úsala cuando alguien reciba un link de pago, un comprobante o un 'ya te pagué' y quiera saber si puede entregar. " +
+          "Devuelve un veredicto (LINK_DE_OTRO_SITIO, NO_EXISTE, REAL_PLATA_RETENIDA, REAL_SIN_PLATA_RETENIDA) y un consejo para decirle a la persona.",
+        inputSchema: z.object({
+          texto: z.string().min(1).max(2000).describe("El link o el código que mandaron, por ejemplo 'https://…/escudo/v/ESC-AB12CD' o 'ESC-AB12CD'"),
+        }),
+      },
+      async ({ texto }) => {
+        // Sin frase de seguridad a propósito: aquí no hay límite por IP y alguien podría adivinarla probando.
+        const v = verificarTexto(texto, undefined, hostsPropios());
+        const datos = v.dominioAjeno || !v.existe
+          ? {}
+          : { codigo: v.codigo, compra: v.titulo, montoClp: v.montoClp, estado: v.estado, comprador: v.compradorRut, vendedor: v.vendedorRut };
+        const respuesta = { ...resumirParaAgente(v), ...datos };
+        return { content: [{ type: "text", text: JSON.stringify(respuesta, null, 2) }] };
       },
     );
 

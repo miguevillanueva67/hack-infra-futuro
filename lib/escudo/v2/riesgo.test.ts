@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { calcularMontos, type EstadoOrden, type Orden } from "../contratos";
 import type { EventoFraude } from "../contratos-v2";
 import { calcularDv } from "../rut";
-import { bloqueoQr, codigoDesdeTexto, enmascararRut, evaluarRiesgo, fraseSeguridad, nombreCorto, urlPagoPermitida } from "./riesgo";
+import { bloqueoQr, codigoDesdeTexto, dominioAjeno, enmascararRut, evaluarRiesgo, fraseSeguridad, nombreCorto, urlPagoPermitida } from "./riesgo";
 
 const rut = (c: string) => c + calcularDv(c);
 const COMPRADOR = rut("15432876");
@@ -83,6 +83,24 @@ describe("utilidades antifraude", () => {
     expect(nombreCorto("Vicente Vendedor Soto")).toBe("Vicente V.");
     expect(codigoDesdeTexto("http://localhost:3000/escudo/v/esc-ab12cd?k=xyz")).toBe("ESC-AB12CD");
     expect(codigoDesdeTexto("hola")).toBeNull();
+  });
+
+  it("detecta links de otro sitio aunque traigan un código real", () => {
+    const propios = ["localhost:3000", "escudo.cl"];
+    // Nuestros links, o solo el código: sin aviso.
+    expect(dominioAjeno("ESC-AB12CD", propios)).toBeNull();
+    expect(dominioAjeno("http://localhost:3000/escudo/v/ESC-AB12CD?k=xyz", propios)).toBeNull();
+    expect(dominioAjeno("localhost:3000/escudo/c/ESC-AB12CD", propios)).toBeNull();
+    expect(dominioAjeno("Hola, paga aquí: https://ESCUDO.cl/escudo/c/ESC-AB12CD", propios)).toBeNull();
+    expect(dominioAjeno("te pago 50.000 por la bici", propios)).toBeNull();
+    // Otro sitio con un código real.
+    expect(dominioAjeno("https://escudo-pagos.xyz/escudo/v/ESC-AB12CD", propios)).toBe("escudo-pagos.xyz");
+    expect(dominioAjeno("escudo-pagos.xyz/escudo/v/ESC-AB12CD", propios)).toBe("escudo-pagos.xyz");
+    // Trucos: subdominio parecido, otro puerto, usuario@ y un link aparte del código.
+    expect(dominioAjeno("https://escudo.cl.evil.com/escudo/v/ESC-AB12CD", propios)).toBe("escudo.cl.evil.com");
+    expect(dominioAjeno("http://localhost:3001/escudo/v/ESC-AB12CD", propios)).toBe("localhost:3001");
+    expect(dominioAjeno("https://escudo.cl@evil.com/escudo/v/ESC-AB12CD", propios)).toBe("evil.com");
+    expect(dominioAjeno("ESC-AB12CD paga en https://evil.com/pago", propios)).toBe("evil.com");
   });
 
   it("el botón de pago solo abre Payku o el simulador propio", () => {

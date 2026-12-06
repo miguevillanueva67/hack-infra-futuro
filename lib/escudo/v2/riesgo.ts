@@ -130,6 +130,30 @@ export function codigoDesdeTexto(texto: string): string | null {
   return m ? m[0] : null;
 }
 
+/**
+ * ¿El texto pegado trae un link de OTRO sitio? Devuelve ese dominio, o null si no hay links o todos son nuestros.
+ * Contra el phishing: un sitio falso puede copiar un código real ("escudo-pagos.xyz/escudo/v/ESC-REAL12").
+ * `hostsPropios` son nuestros dominios con puerto si lo tienen ("localhost:3000", "escudo.cl").
+ */
+export function dominioAjeno(texto: string, hostsPropios: string[]): string | null {
+  const propios = new Set(hostsPropios.map((h) => h.trim().toLowerCase()).filter(Boolean));
+  for (const pedazo of texto.split(/\s+/)) {
+    const tieneEsquema = /^[a-z][a-z0-9+.-]*:\/\//i.test(pedazo);
+    const antesDeBarra = pedazo.split("/")[0];
+    // Sin "https://" solo cuenta como link si parece dominio seguido de "/": "sitio.cl/…", "localhost:3000/…".
+    const pareceLink = tieneEsquema || (pedazo.includes("/") && (antesDeBarra.includes(".") || antesDeBarra.includes(":") || /^localhost$/i.test(antesDeBarra)));
+    if (!pareceLink) continue;
+    let host: string;
+    try {
+      host = new URL(tieneEsquema ? pedazo : `https://${pedazo}`).host.toLowerCase();
+    } catch {
+      continue;
+    }
+    if (host && !propios.has(host)) return host.slice(0, 100);
+  }
+  return null;
+}
+
 /** El botón de pago solo puede abrir Payku o el simulador de esta misma app. */
 export function urlPagoPermitida(url: string, origenApp: string): boolean {
   if (url.startsWith("falso:")) return true;

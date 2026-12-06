@@ -51,13 +51,21 @@ export function VerificarLink() {
 
       {error && <Aviso tipo="error">{error}</Aviso>}
 
-      {r && !r.existe && (
+      {r?.dominioAjeno && (
+        <Aviso tipo="error" titulo="Este link NO es del Escudo">
+          El link es del sitio <b>{r.dominioAjeno}</b>, no de nuestra página. No lo abras, no pagues ni entregues nada: puede ser una
+          estafa.
+          {r.existe && " El código sí es de una compra real: entra solo desde el link original que te dio el Escudo."}
+        </Aviso>
+      )}
+
+      {r && !r.dominioAjeno && !r.existe && (
         <Aviso tipo="error" titulo="Este link NO es del Escudo">
           No existe ninguna compra protegida con ese código. No pagues ni entregues nada: puede ser una estafa.
         </Aviso>
       )}
 
-      {r?.existe && (
+      {r?.existe && !r.dominioAjeno && (
         <Tarjeta className="space-y-2">
           <Aviso tipo={r.pagoRetenido ? "ok" : "alerta"} titulo={r.pagoRetenido ? "Link real: la plata está retenida" : "Link real, pero la plata NO está retenida"}>
             {r.pagoRetenido ? "Puedes entregar y pedir el QR al comprador." : "No entregues nada todavía, aunque te muestren un comprobante."}
