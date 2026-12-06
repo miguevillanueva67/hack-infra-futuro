@@ -5,7 +5,9 @@ import { z } from "zod";
 import { ErrorEscudo, type Orden } from "../contratos";
 import { crearRepositorioArchivo } from "../ordenes/repositorio";
 import { servicioOrdenes } from "../ordenes/servicio";
+import type { PerfilVendedor } from "../contratos-v2";
 import { v2Activa } from "./interruptor";
+import { crearRepositorioVendedores } from "./vendedores";
 
 /** Corta cualquier ruta v2 si el interruptor está apagado. */
 export function exigirV2(): void {
@@ -27,6 +29,14 @@ export async function vendedorDelLink(codigo: string | null, k: string | null): 
 export function ordenesGuardadas(): Orden[] {
   return crearRepositorioArchivo().listar();
 }
+
+/** Todos los vendedores registrados (para los informes de la plataforma). */
+export function vendedoresGuardados(): PerfilVendedor[] {
+  return crearRepositorioVendedores().listar();
+}
+
+/** Encabezado con la clave de la plataforma (va oculta en el encabezado, nunca en la dirección web). */
+export const ENCABEZADO_CLAVE = "x-clave-plataforma";
 
 /** Clave de la plataforma (ESCUDO_ADMIN_CLAVE). Sin variable configurada, nadie entra. */
 export function exigirClavePlataforma(clave: string | null): void {

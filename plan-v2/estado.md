@@ -13,7 +13,7 @@
 - [x] Parte 3 · API v2
 - [x] Parte 4 · Pantallas del vendedor (casilla de declaración y Modo Pyme)
 - [x] Parte 5 · Mis ventas (conciliación)
-- [ ] Parte 6 · Informe de la plataforma al SII
+- [x] Parte 6 · Informe de la plataforma al SII
 - [ ] Parte 7 · Prueba final y entrega
 
 ## Hecho
@@ -23,14 +23,16 @@
 - Parte 3: API v2 del vendedor en `app/api/escudo/v2/` (vendedor, declaracion, pyme/solicitar, pyme/cumplimiento, pyme/verificar, ventas, ventas/csv) con `lib/escudo/v2/http.ts` (interruptor → V2_APAGADA, vendedor por su link, clave de plataforma, CSV con BOM). Probada en vivo: clave de comprador → CLAVE_INVALIDA; aceptar sin declaración → DECLARACION_REQUERIDA; con declaración → acepta; Pyme inválido y verificación sin pasos → errores claros; CSV descarga. Las rutas de la plataforma se hacen en la parte 6 junto con los informes.
 - Parte 4: casilla de declaración y uso del mes en la venta, botón Pasar a Modo Pyme y asistente /escudo/pyme (datos, situación tributaria y cámara simulados; la foto no sale del navegador).
 - Parte 5: página /escudo/ventas (nivel, declaración o situación tributaria, uso del mes, totales, órdenes con marca de anticipo de IVA y Descargar CSV) y enlace Mis ventas bajo el comprobante.
+- Parte 6: informes.ts (informe anual, nómina RUT;DV y usuarios, con pruebas), rutas /api/escudo/v2/plataforma/* y página /escudo/plataforma. La clave se escribe en la página y viaja en el encabezado x-clave-plataforma, no en la dirección web (para que no quede en registros).
 
 ## En curso
-- Parte 6 · Informe de la plataforma
+- Parte 7 · Prueba final y entrega
 
 ## Bloqueos
 -
 
 ## Última prueba
+- Parte 6: 2026-12-06 03:41 · 75 pruebas OK + 1 omitida, build OK; en modo producción: sin clave → Acceso solo para la plataforma; con clave → informes y CSV.
 - Parte 5: 2026-12-06 03:37 · 72 pruebas OK + 1 omitida, build OK; navegador: Mis ventas se ve en celular y el CSV descarga.
 - Parte 4: 2026-12-06 03:33 · 72 pruebas OK + 1 omitida, build OK; navegador: asistente completo hasta Ya eres Pyme y la venta muestra sin límite.
 - Parte 3: `npm test` 72 OK + 1 omitida; `npm run build` OK; eslint sin errores; API probada en vivo
