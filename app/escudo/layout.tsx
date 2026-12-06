@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { usaClienteFalso } from "@/lib/escudo/cliente";
 import { LogoEscudo } from "@/components/escudo/Logo";
+import { Contenedor } from "@/components/escudo/Contenedor";
 
 export const metadata: Metadata = {
   title: "Escudo de Pago Protegido",
@@ -19,9 +20,9 @@ export default function EscudoLayout({ children }: LayoutProps<"/escudo">) {
     <div className="relative flex min-h-full flex-1 justify-center bg-slate-50 text-slate-900">
       {/* Barra de color arriba (como una app): identidad sin tapar el contenido. */}
       <div aria-hidden className="absolute inset-x-0 top-0 h-[76px] rounded-b-[28px] bg-gradient-to-br from-indigo-600 to-violet-600 shadow-lg shadow-indigo-900/10" />
-      <div className="relative flex w-full max-w-[440px] flex-col px-4 pb-10 pt-5">
+      <Contenedor>
         <header className="mb-8 flex items-center justify-between">
-          <Link href="/escudo" className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white">
+          <Link href="/inicio" className="flex items-center gap-2.5 text-lg font-bold tracking-tight text-white">
             <LogoEscudo />
             Escudo de Pago
           </Link>
@@ -29,6 +30,12 @@ export default function EscudoLayout({ children }: LayoutProps<"/escudo">) {
             {usaClienteFalso && (
               <span className="rounded-full bg-amber-300 px-2 py-0.5 text-xs font-semibold text-amber-950">Modo prueba</span>
             )}
+            <Link
+              href="/escudo"
+              className="hidden rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/25 sm:inline"
+            >
+              Hacer un pago
+            </Link>
             <Link
               href="/escudo/verificar"
               className="rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/30 transition hover:bg-white/25"
@@ -42,7 +49,7 @@ export default function EscudoLayout({ children }: LayoutProps<"/escudo">) {
           <p>🔒 Pagos procesados y retenidos por Payku. Nosotros no guardamos tu plata.</p>
           <p className="text-slate-400">Demo Hack Infra Futuro 2026 · plata simulada y datos ficticios</p>
         </footer>
-      </div>
+      </Contenedor>
     </div>
   );
 }

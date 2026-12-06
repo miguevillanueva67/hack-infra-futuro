@@ -78,7 +78,7 @@ export function Chat({
         ))}
       </div>
 
-      <div className="space-y-3" aria-live="polite">
+      <div className="space-y-3 lg:max-h-[440px] lg:overflow-y-auto lg:pr-1" aria-live="polite">
         {burbujas.map((b, i) =>
           b.rol === "vendedor" ? (
             <div key={i} className="flex justify-end">
