@@ -3,7 +3,7 @@
 **Rama:** `v2/nivel-2` · **Carpeta:** `C:\hack-infra-futuro` · **Persona:** José (jjrv32)
 **Pull request:** #1 (en borrador) · **Última actualización:** 2026-12-06
 
-**Situación:** LISTO PARA REVISAR
+**Situación:** TRABAJANDO
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA REVISAR -->
 
 ## Partes
@@ -16,6 +16,10 @@
 - [x] Parte 6 · Informe de la plataforma al SII
 - [x] Parte 7 · Prueba final y entrega
 
+### Fase 2 · Mejoras de la auditoría (aprobadas 2026-12-06; nota 6,9 → meta ≈ 7,9)
+- [ ] Parte 8 · Payku sandbox real
+- [ ] Parte 9 · Antifraude (link falso, triangulación, operaciones sospechosas)
+
 ## Hecho
 - Parte 0: `contratos-v2.ts` (perfil, declaración, Pyme, cumplimiento, resúmenes, rutas), 5 errores nuevos agregados a `contratos.ts` (sin cambiar los existentes) con sus mensajes, `v2/interruptor.ts`, `v2/vendedores.ts` (archivo `.data/vendedores.json`) y sus pruebas. Variables nuevas en `.env.example`.
 - Parte 1: `v2/sii-simulado.ts` (situación tributaria simulada; vendedor ficticio "Nicolás No-al-día"; semestres) y `v2/pyme.ts` (declaración, uso del mes, techo, solicitud Pyme validada, cumplimiento, verificación, anticipo de IVA pendiente, "Mis ventas" y CSV seguro contra fórmulas). Pruebas en `pyme.test.ts`.
@@ -27,10 +31,10 @@
 - Parte 7: prueba final pruebas/v2-modo-pyme.test.ts (Nivel 1 → techo → Pyme, Pyme no al día con anticipo de IVA, informes cuadran); navegador con la v2 encendida y apagada; con la v2 apagada /escudo/pyme, /escudo/ventas y /escudo/plataforma dan 404 (se corrigió: antes daban 200).
 
 ## En curso
-- LISTO PARA REVISAR · José revisa el pull request #1 y decide si se une a main
+- Parte 8 · Payku sandbox real (si faltan las claves de Payku en `.env.local`, pedírselas a José y avanzar con la parte 9 mientras)
 
 ## Bloqueos
--
+- Parte 8: faltan las claves del sandbox de Payku (las pega José en `.env.local`) y confirmar en el stand si la cuenta tiene escrow.
 
 ## Última prueba
 - Parte 7: 2026-12-06 03:50 · 78 pruebas OK + 1 omitida, eslint limpio, build OK; v2 encendida: declaración, asistente Pyme, Mis ventas y plataforma OK; v2 apagada: v1 igual y rutas v2 en 404.
@@ -42,7 +46,7 @@
 - Parte 1: `npm test` 69 OK + 1 omitida; `npm run build` OK; eslint sin errores
 - Parte 0: `npm test` 60 OK + 1 omitida; `npm run build` OK
 - Base de partida (main 814b238): `npm test` 58 OK + 1 omitida; `npm run build` OK
-- Versión 1 con interruptor apagado: (sin probar)
+- Versión 1 con interruptor apagado: probada en la parte 7 (v1 igual, rutas v2 en 404)
 
 ## Decisiones y Plan B usados
 -

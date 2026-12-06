@@ -1,6 +1,6 @@
 ---
 name: seguir-plan-v2
-description: Construye por partes la versión 2 del Escudo de Pago (Nivel 1 reforzado, Nivel 2 "Modo Pyme" y cumplimiento SII) en la rama v2/nivel-2, sin tocar la versión 1, y la deja en el pull request en borrador #1. José es su propio orquestador. Úsala cuando José diga "seguir plan v2", "/goal seguir plan v2", "sigue la v2" o "continúa el modo pyme".
+description: Construye por partes la versión 2 del Escudo de Pago (Nivel 1 reforzado, Nivel 2 "Modo Pyme", cumplimiento SII y, en la fase 2, Payku sandbox real y antifraude) en la rama v2/nivel-2, sin tocar la versión 1, y la deja en el pull request en borrador #1. José es su propio orquestador. Úsala cuando José diga "seguir plan v2", "/goal seguir plan v2", "sigue la v2" o "continúa el modo pyme".
 ---
 # Seguir el plan v2 (Modo Pyme)
 
@@ -26,10 +26,15 @@ Toma la **primera parte sin marcar** en `plan-v2/estado.md` y haz este ciclo:
 7. **Pull request:** ya existe el #1 en borrador (`gh pr view 1`). Cada push lo actualiza solo. Al terminar una parte, marca su casilla en la descripción con `gh pr edit 1 --body-file <archivo>` si cambió lo que trae.
 8. Cuéntale a José en 2 líneas qué quedó listo y qué sigue, y continúa con la siguiente parte.
 
+## 2b. Fase 2 (partes 8 y 9)
+- **Parte 8 · Payku sandbox real:** revisa si `.env.local` tiene `PAYKU_PUBLIC_TOKEN` y `PAYKU_PRIVATE_TOKEN` **sin mostrar su valor** (solo "están" o "faltan"). Si faltan, **para y pídele a José** que las saque del panel de Payku sandbox y las pegue él; mientras tanto avanza con la parte 9 y vuelve después. Tú nunca escribes ni pegas claves. El pago de prueba en la página de Payku lo hace José con los datos de prueba de `lib/escudo/pagos/DOCS-PAYKU.md`. Pregúntale a José si Payku confirmó el **escrow**; si no, usa el modo híbrido del plan.
+- **Parte 9 · Antifraude:** consulta al `arquitecto` antes de construir el puntaje de riesgo y el límite de intentos (tocan la regla de venta y las claves).
+- Si una de las dos partes no se puede completar (por ejemplo, Payku no responde), usa su Plan B, márcala igual con lo que quedó y anótalo en "Decisiones y Plan B usados".
+
 ## 3. Reglas que nunca se rompen
 - **Solo la rama `v2/nivel-2`.** Nunca subas a `main`, nunca hagas merge hacia `main`, nunca toques las ramas `escudo/*`, nunca `push --force`, nunca borres ramas. **Nunca marques el pull request como listo ni lo unas por tu cuenta**: solo si José lo pide en el chat, y solo con `npm test` y `npm run build` en verde.
 - **No romper la versión 1:** todo lo nuevo detrás de `NEXT_PUBLIC_ESCUDO_V2=1`; en `lib/escudo/contratos.ts` solo se **agregan** códigos de error; no editar las pruebas existentes; cambios mínimos en archivos v1 (solo los enganches de la sección 3 del plan).
-- **Nunca dinero real ni datos reales.** El SII (inicio de actividades, certificado de cumplimiento) y la verificación de identidad son **simulados** y así se dice en pantalla. **Nunca llames al SII real.** La foto nunca sale del navegador.
+- **Nunca dinero real ni datos reales.** Solo el simulador o el sandbox de Payku (`des.payku.cl`). El SII (inicio de actividades, certificado de cumplimiento) y la verificación de identidad son **simulados** y así se dice en pantalla. **Nunca llames al SII real.** La foto nunca sale del navegador.
 - **Clave de la plataforma:** `ESCUDO_ADMIN_CLAVE` ya está en el `.env.local` de José (generada al azar). Para probar en el navegador, léela del archivo sin mostrarla en pantalla. Nunca la escribas en código, commits, estado ni mensajes. En las pruebas automáticas usa un valor de prueba propio.
 - **Claves solo en `.env.local`.** Nunca en código, commits, estado ni mensajes.
 - Si algo se traba **más de 20 minutos**, usa el Plan B del plan (sección 5), anótalo en el estado y sigue.
@@ -41,5 +46,5 @@ Toma la **primera parte sin marcar** en `plan-v2/estado.md` y haz este ciclo:
 - Al final, prueba también con `NEXT_PUBLIC_ESCUDO_V2` apagado: la versión 1 debe verse y funcionar igual.
 
 ## 5. Cuándo terminar
-La meta está cumplida cuando **las 8 partes (0 a 7)** están marcadas en `plan-v2/estado.md`, `npm test` y `npm run build` pasan, la rama está subida, el estado dice **LISTO PARA REVISAR** y el pull request (en borrador) tiene la descripción al día.
-Entonces dile a José: "La v2 está lista en el pull request #1 (en borrador). Revísala y dime si la unimos a `main`".
+La meta está cumplida cuando **las 10 partes (0 a 9)** están marcadas en `plan-v2/estado.md`, `npm test` y `npm run build` pasan, la rama está subida, el estado dice **LISTO PARA REVISAR** y el pull request (en borrador) tiene la descripción al día.
+Entonces dile a José: "La v2 (con Payku real y antifraude) está lista en el pull request #1 (en borrador). Revísala y dime si la unimos a `main`". Incluye la nota estimada con la rúbrica oficial, como en la auditoría.

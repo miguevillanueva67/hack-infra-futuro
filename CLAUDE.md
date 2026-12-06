@@ -26,6 +26,7 @@ Desde el 2026-12-06 construimos el **Escudo de Pago Protegido** (track 03, Finte
 En la rama `v2/nivel-2`, en esta misma carpeta. La trabaja José solo, como su propio orquestador, y queda en el pull request en borrador #1 hasta que él decida unirla.
 - Si alguien dice **"seguir plan v2"** (también `/goal seguir plan v2`), usa la skill `seguir-plan-v2`. Plan en `plan-v2/PLAN.md`; avance en `plan-v2/estado.md`.
 - Todo lo nuevo va detrás de `NEXT_PUBLIC_ESCUDO_V2=1`: apagado, la app es la versión 1. Nunca subir a `main` sin que José lo pida.
+- Fase 2 (partes 8 y 9, aprobada el 2026-12-06): Payku sandbox real y antifraude (link falso, triangulación, operaciones sospechosas). Las claves de Payku las pega José en `.env.local`; Claude nunca las escribe ni las muestra.
 
 ## Qué hay en el proyecto
 - `app/api/mcp/route.ts`: nuestro servidor MCP. Herramientas: `buscar_web`, `leer_pagina` (Firecrawl) y `consultar_croma` (pendiente).
