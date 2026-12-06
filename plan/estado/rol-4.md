@@ -6,7 +6,7 @@
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA INTEGRAR · LISTO PARA DEMO -->
 
 ## Hecho
-- A · `docs/escudo/mercado.md`: cifras de fraude con fuente, tabla de competencia (Trado, Pulga, Dily, 2x3), plantilla de entrevistas y "por qué nosotros".
+- A · `docs/escudo/mercado.md`: cifras de fraude con fuente, tabla de competencia (Trado, Pulga, Dily, 2x3), y "por qué nosotros". Entrevistas descartadas por el equipo.
 - B · `docs/escudo/legal.md` (con el `arquitecto`): afirmaciones confirmadas y dudosas, frases que sí y que no se dicen en el pitch. Cambios: la Ley 21.719 se postergó al 15-10-2027; "no tocamos la plata" es dudoso y no se dice; la Ley 21.713 obliga a plataformas a pedir inicio de actividades o una declaración (siguiente paso para una versión real).
 - C1 · `pruebas/datos-prueba.ts`: 4 personas ficticias (compradora, vendedor, estafador, vendedora habitual) con RUT válidos solo en su forma, correos `@ejemplo.cl` y cuentas inventadas.
 - C2 · `pruebas/flujo-completo.test.ts`: activa en `main` desde la integración (02:30). Flujo feliz y los 5 ataques con el simulador real del Rol 1: en verde.
@@ -15,7 +15,7 @@
 - D · Guion de demo y pitch (desde las 06:30, cuando estén las pantallas).
 
 ## Bloqueos
-- Entrevistas: las hace una persona en la hackatón (plantilla en `docs/escudo/mercado.md`, sección 3).
+- Ninguno.
 
 ## Necesito del orquestador
 - Nada.

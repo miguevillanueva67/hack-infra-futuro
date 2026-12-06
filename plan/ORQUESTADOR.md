@@ -37,7 +37,7 @@ Orden: **1 → 2 → 3** (el Rol 4 ya está en `main`). Para cada rama:
 7. Enlazar la página principal (`app/page.tsx`) a `/escudo`.
 
 ## Fase 3 · Payku real y pulido (06:30–07:30)
-- Si el Rol 1 consiguió el sandbox: probar `ESCUDO_PAYKU_MODO=sandbox` en este computador. Si algo falla en 20 minutos, la demo queda en `simulado` (y se dice con honestidad: "integración con Payku probada en sandbox hasta el cobro").
+- **Payku sandbox lo hace Renato** (antes Miguel), en su rama `escudo/ordenes`. Si Renato consiguió el sandbox: probar `ESCUDO_PAYKU_MODO=sandbox` en este computador. Si algo falla en 20 minutos, la demo queda en `simulado` (y se dice con honestidad: "integración con Payku probada en sandbox hasta el cobro").
 - Los roles siguen en sus ramas con arreglos chicos; se integran cada 30 minutos.
 
 ## Fase 4 · Demo (07:30–10:30)

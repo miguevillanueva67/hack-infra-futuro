@@ -4,7 +4,7 @@
 **Tus archivos:** `lib/escudo/pagos/**`, `app/escudo/simulador/**`, `app/api/escudo/simulador/**`
 **Contrato que cumples:** `ProveedorPagos` en `lib/escudo/contratos.ts`. Exportas `obtenerProveedorPagos()` desde `lib/escudo/pagos/index.ts`.
 
-## Primero, la persona (no Claude): 15 minutos en el stand de Payku
+## Primero, la persona (no Claude): 15 minutos en el stand de Payku · **ahora va Renato**
 El track dice que Payku entrega documentación para integrarse durante la hackatón. Pregunta y anota en tu estado:
 1. ¿Nos dan **credenciales del sandbox** (`des.payku.cl`)? Pégalas tú en `.env.local` (`PAYKU_PUBLIC_TOKEN`, `PAYKU_PRIVATE_TOKEN`). Nunca en el chat ni en un commit.
 2. ¿La cuenta sandbox tiene **retención de fondos (escrow)** habilitada? ¿Existe `POST /api/escrow`?
@@ -33,7 +33,7 @@ El track dice que Payku entrega documentación para integrarse durante la hackat
    - `listarBancos` → `GET /api/banks?currency=clp`.
    - Los errores se lanzan como `ErrorEscudo("PROVEEDOR_FALLO", "...")`, sin incluir claves en el mensaje.
    - Pruebas con `fetch` simulado (sin llamar a Payku de verdad) en `payku.test.ts`.
-5. **Prueba real en sandbox** (solo si tienes credenciales): un script `lib/escudo/pagos/probar-sandbox.ts` que crea un cobro chico y muestra la respuesta. Ejecútalo tú y anota el resultado en el estado.
+5. **Prueba real en sandbox → ahora la hace Renato** (ver `plan/rol-2-ordenes.md`, "Tarea nueva"). Miguel no toca más `lib/escudo/pagos/**`, para no chocar. Texto original: un script `lib/escudo/pagos/probar-sandbox.ts` que crea un cobro chico y muestra la respuesta. Ejecútalo tú y anota el resultado en el estado.
 
 ## Usa a los ayudantes
 - `lector`: resumir la documentación de Payku y leer `node_modules/next/dist/docs/app/getting-started/route-handlers.md` antes de escribir rutas.
