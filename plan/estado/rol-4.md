@@ -1,26 +1,28 @@
 # Estado · Rol 4 · Mercado, legal, pruebas y demo
 
-**Rama:** `main` · **Persona:** el orquestador · **Última actualización:** (hora)
+**Rama:** `main` · **Persona:** el orquestador · **Última actualización:** 2026-12-06 02:15
 
-**Situación:** SIN EMPEZAR
+**Situación:** TRABAJANDO
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA INTEGRAR · LISTO PARA DEMO -->
 
 ## Hecho
--
+- A · `docs/escudo/mercado.md`: cifras de fraude con fuente, tabla de competencia (Trado, Pulga, Dily, 2x3), plantilla de entrevistas y "por qué nosotros".
+- C1 · `pruebas/datos-prueba.ts`: 4 personas ficticias (compradora, vendedor, estafador, vendedora habitual) con RUT válidos solo en su forma, correos `@ejemplo.cl` y cuentas inventadas.
+- C2 · `pruebas/flujo-completo.test.ts`: escrita y probada en una copia que junta los Roles 1 y 2 (rama local `integracion/prueba-1-2`, aún no está en `main`). Resultado: 49 de 50 pruebas en verde. La que falla es el ataque 1 (PAGADOR_DISTINTO no aparece con el simulador real): se le pidió el arreglo al Rol 2 en `plan/rol-2-ordenes.md`.
 
 ## En curso
--
+- B · Revisión legal (`docs/escudo/legal.md`) con el ayudante `arquitecto`.
 
 ## Bloqueos
--
+- Entrevistas: las hace una persona en la hackatón (plantilla en `docs/escudo/mercado.md`, sección 3).
 
 ## Necesito del orquestador
-<!-- Librerías nuevas, cambios de contrato, archivos fuera de tu rol -->
--
+- Integrar Roles 1 y 2 en `main` cuando el Rol 2 suba el arreglo del ataque 1; con eso entra `pruebas/flujo-completo.test.ts`.
 
 ## Última prueba
-- `npm test`: (sin correr)
-- `npm run build`: (sin correr)
+- Copia integrada (Roles 1 + 2 + Rol 4): `vitest` 49/50 (falla el ataque 1, esperado hasta el arreglo); `tsc` sin errores en `pruebas/`.
+- `main`: `npm test` y `npm run build` antes de subir.
 
 ## Decisiones y Plan B usados
--
+- La prueba del flujo completo usa el simulador real del Rol 1 (no un proveedor falso), para detectar fallas de integración antes de la demo.
+- 2x3.cl agregado como competidor menor (pago protegido para servicios, no compraventa).

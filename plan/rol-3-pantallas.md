@@ -7,6 +7,12 @@
 
 > Mientras el Rol 2 no termine la API, trabaja con un **cliente falso**: `lib/escudo/cliente/api.ts` exporta funciones (`crearOrden`, `obtenerOrden`, `aceptar`, `sincronizar`, `generarQr`, `liberar`, `rechazar`, `listarBancos`) que llaman a la API real, y `lib/escudo/cliente/falso.ts` responde con datos de ejemplo y cambios de estado en memoria. Elige cuál usar con `NEXT_PUBLIC_ESCUDO_FALSO=1` en tu `.env.local`. Al integrar, se apaga.
 
+## Avisos de los Roles 1 y 2 (02:10, ya están listos para integrar)
+- **Next.js de esta versión usa "Cache Components":** `export const dynamic` rompe el build. Si una página lee `params` o `searchParams`, envuelve esa parte en `<Suspense>`. Ejemplo que funciona: `app/escudo/simulador/pago/[pagoId]/page.tsx` (rama `escudo/pagos`).
+- **La clave del comprador (`k`) no vuelve después de pagar:** Payku regresa a `/escudo/c/[codigo]` **sin** `?k=`. La pantalla del comprador debe guardar `k` en `localStorage` por código de orden y leerla de ahí si no viene en la URL.
+- **Código del QR:** 8 letras o números, sin 0, O, 1, I ni L. El vendedor puede escribirlo con espacios o en minúsculas (el servidor lo limpia). Muestra el código en texto grande junto al QR.
+- **La API real ya existe en la rama `escudo/ordenes`** (`app/api/escudo/ordenes/**`, respuestas `{ ok, data }` o `{ ok:false, error }`). Tu cliente real (`lib/escudo/cliente/api.ts`) debe seguir ese formato.
+
 ## Antes de escribir código
 Que el `lector` lea en `node_modules/next/dist/docs/app/getting-started/`: `layouts-and-pages.md` y `server-and-client-components.md`. Esta versión de Next.js tiene cambios.
 

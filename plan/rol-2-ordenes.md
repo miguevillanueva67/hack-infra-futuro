@@ -7,6 +7,14 @@
 
 > Mientras el Rol 1 no termine, usa un **proveedor falso propio** dentro de tus pruebas (`lib/escudo/ordenes/proveedor-falso.ts`, que cumpla `ProveedorPagos`). El servicio recibe el proveedor como parámetro (`crearServicioOrdenes(proveedor, repositorio)`), y `servicioOrdenes` usa `obtenerProveedorPagos()` del Rol 1 al integrar. Hasta entonces, deja esa línea comentada con `// TODO integración` y usa tu proveedor falso.
 
+## ⚠️ Arreglo pedido por el orquestador (02:10) · hacer primero
+La prueba del flujo completo (tu servicio + el simulador real del Rol 1) encontró una falla en el **ataque 1**:
+- El simulador del Rol 1, cuando paga otro RUT, deja el cobro en estado **`"rechazado"`** con `pagadorRut` = el RUT que intentó.
+- En `sincronizarPago` (`lib/escudo/ordenes/servicio.ts`), la línea `if (cobro.estado !== "pagado") return ...` sale **antes** de revisar el pagador, así que no se lanza **PAGADOR_DISTINTO** y la pantalla no puede mostrar el aviso de cuenta mula.
+- **Arreglo:** revisar `cobro.pagadorRut` distinto de `orden.compradorRut` **antes** de mirar el estado (con cualquier estado), y lanzar PAGADOR_DISTINTO sin cambiar la orden. Si después paga el comprador correcto, el cobro pasa a `"pagado"` y la orden debe avanzar a FUNDED_ESCROW.
+- Agrega a tu `proveedor-falso.ts` el mismo comportamiento (pago de otro RUT → `"rechazado"` con `pagadorRut`) y una prueba.
+- Cuando esté, súbelo y deja tu estado otra vez en **LISTO PARA INTEGRAR**.
+
 ## Tareas (en orden)
 1. **Repositorio** (`lib/escudo/ordenes/repositorio.ts`): guarda las órdenes en `.data/escudo.json`.
    - Funciones **sincrónicas** (`readFileSync` / `writeFileSync`), sin `await` entre leer y escribir. Así ninguna otra petición se mete en medio: es nuestro candado contra el doble pago.
