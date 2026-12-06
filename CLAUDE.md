@@ -14,6 +14,14 @@ Hackatón presencial de 24 h, sábado 5 y domingo 6 de diciembre de 2026, en la 
 - Antes de empezar, lee `notas/` (es nuestra bóveda de Obsidian): ahí están la idea, las decisiones y los avances.
 - Cuando terminemos algo importante, actualiza `notas/Avances.md` y `notas/Decisiones.md`.
 
+## Proyecto actual: Escudo de Pago Protegido ("plan renato")
+Desde el 2026-12-06 construimos el **Escudo de Pago Protegido** (track 03, Fintech, con Payku), según `docs/Especificacion_Proyecto_Para_Claude.pdf`.
+- Si alguien dice **"seguir plan renato"** (también como `/goal seguir plan renato`), usa la skill `seguir-plan-renato`: cada persona trabaja su rol en su rama `escudo/*`.
+- El plan completo está en `plan/PLAN.md`; el acuerdo técnico, en `lib/escudo/contratos.ts`; lo que hace el computador orquestador, en `plan/ORQUESTADOR.md`.
+- **En una rama `escudo/*` nunca se sube a `main`**: solo `git push origin <rama>`. Solo el computador orquestador integra y sube a `main`.
+- Ayudantes en `.claude/agents/`: `lector` (Haiku, leer), `arquitecto` (Opus, razonar y revisar), `constructor` (Sonnet, construir), `probador` (Sonnet, probar).
+- Nunca dinero real ni datos reales de personas: modo `simulado` o sandbox de Payku, con datos ficticios.
+
 ## Qué hay en el proyecto
 - `app/api/mcp/route.ts`: nuestro servidor MCP. Herramientas: `buscar_web`, `leer_pagina` (Firecrawl) y `consultar_croma` (pendiente).
 - `app/page.tsx`: página principal.
@@ -30,4 +38,5 @@ Hackatón presencial de 24 h, sábado 5 y domingo 6 de diciembre de 2026, en la 
 - `npm install`: instalar dependencias (una vez).
 - `npm run dev`: ver la app en http://localhost:3000 (el MCP queda en http://localhost:3000/api/mcp).
 - `npm run build`: comprobar que todo compila antes de publicar.
+- `npm test`: correr las pruebas automáticas (Vitest).
 - Guardar y compartir: `git push` a `main` (ver la skill `publicar`). Ya no se publica en Vercel: la demo se muestra en local con `npm run dev`.

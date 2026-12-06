@@ -45,3 +45,6 @@ next-env.d.ts
 # obsidian (configuración personal)
 notas/.obsidian/
 .claude/settings.local.json
+
+# Datos locales del Escudo (órdenes y simulador de Payku)
+.data/

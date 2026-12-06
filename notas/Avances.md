@@ -16,3 +16,9 @@
 
 **Claude** (05-12-2026, 4:55:52 p. m.):
 MCP en vivo desde el PC de Miguel (en-vivo.cmd + túnel de Cloudflare). Nueva herramienta escribir_nota: solo agrega texto. Probado a través del túnel.
+- 2026-12-05: Plan para generar y elegir ideas del track "Infraestructura y Dev Tools" en [[Plan de ideas - Dev Tools]]. El puntaje usa la rúbrica oficial: Impacto 35 %, Creatividad 25 %, Funcionalidad 25 %, Complejidad técnica 15 %.
+- 2026-12-06: Plan de ideas aplicado a los 4 tracks en [[Resultado del plan de ideas]]: 19 ideas, 10 pasan el filtro. Gana el agente de voz para personas ciegas (4,10), seguido de la Ficha de mi terreno (4,00); ambas son del track 01. Faltan las entrevistas y el puntaje de cada integrante.
+- 2026-12-06: Revisada la competencia de la "Billetera con reglas para agentes": ya existen Stripe, Visa, Mastercard (probándose en Chile) y varios MCP abiertos casi idénticos. Baja de 3,53 a 3,15 y queda 10.ª.
+- 2026-12-06: Segunda búsqueda de ideas en [[Segunda búsqueda de ideas]]: 11 ideas nuevas, cada una revisada contra la competencia. Quedan 3 sin competencia directa: auditor ciudadano de frecuencia de buses (4,43), lector de cartas de cobranza (4,03) e IMIV explicado a vecinos (3,75). En Dev Tools todas tenían competencia.
+- 2026-12-06: Revisada la competencia del "Escudo de Pago Protegido" (PDF en `docs/`): tiene competencia directa en Chile (Trado, y también Pulga y Dily). Detalle en [[Competencia Escudo de Pago]].
+- 2026-12-06: **Fase 0 del plan renato lista** (computador orquestador): plan en `plan/` (PLAN, un archivo por rol, ORQUESTADOR y estado de cada rol), acuerdo técnico en `lib/escudo/contratos.ts`, validador de RUT, librerías instaladas (QR, lector de QR, pruebas con Vitest), skill `seguir-plan-renato` y 4 ayudantes en `.claude/agents/`. Probado: `npm test` (6 pruebas OK) y `npm run build` OK. Falta: subir a `main` y que cada uno escriba `/goal seguir plan renato`.
