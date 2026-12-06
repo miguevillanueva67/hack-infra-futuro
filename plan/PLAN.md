@@ -26,7 +26,7 @@ Lo nuestro se diferencia, y **la demo tiene que mostrarlo**:
 4. **Cumplimiento desde el diseño:** venta ocasional sin fricción y aviso automático de pasar a Modo Pyme al superar el techo.
 5. **Construido sobre Payku**, proveedor de pagos: el cobro, la retención y el depósito los hace Payku.
 
-El Rol 4 confirma con entrevistas reales si esto le importa a la gente.
+El problema se respalda con cifras con fuente (`docs/escudo/mercado.md`). El equipo decidió no hacer entrevistas (2026-12-06).
 
 ## 3. Decisiones técnicas para que la demo funcione (hackatón de 24 h)
 
@@ -41,7 +41,7 @@ El Rol 4 confirma con entrevistas reales si esto le importa a la gente.
 
 ## 4. Los 4 roles
 
-Somos 4: **3 construyen** (Roles 1, 2 y 3, cada uno en **su propia rama** y **solo en sus archivos**, así nadie pisa a nadie) y **1 orquesta** y además hace el Rol 4, que es casi todo trabajo de personas (entrevistas, revisión legal, guion y pitch), directamente en `main`.
+Somos 4: **3 construyen** (Roles 1, 2 y 3, cada uno en **su propia rama** y **solo en sus archivos**, así nadie pisa a nadie) y **1 orquesta** y además hace el Rol 4, que es casi todo trabajo de personas (mercado, revisión legal, guion y pitch), directamente en `main`.
 
 | Rol | Persona | Rama | Qué construye | Sus archivos (solo estos) |
 |---|---|---|---|---|
@@ -65,7 +65,7 @@ Somos 4: **3 construyen** (Roles 1, 2 y 3, cada uno en **su propia rama** y **so
 | **04:00** | Punto de control 1 | Roles 1, 2 y 3 (y el orquestador revisa) | Rama subida y estado al día |
 | **05:15** | Punto de control 2 | Roles 1, 2 y 3 | Estado en **LISTO PARA INTEGRAR** |
 | 05:15–06:30 | **2 · Integración** | Orquestador (los demás arreglan lo que pida) | Flujo completo en `main`, en modo simulado |
-| 06:30–07:30 | **3 · Payku real y pulido** | Rol 1 + orquestador; Rol 3 pule; Rol 4 prueba | Sandbox de Payku si está disponible |
+| 06:30–07:30 | **3 · Payku real y pulido** | Renato (en lugar del Rol 1) + orquestador; Rol 3 pule; Rol 4 prueba | Sandbox de Payku si está disponible |
 | **07:30** | **Código congelado** | Todos | Solo se arreglan errores |
 | 07:30–08:00 | Prueba final | Rol 4 + orquestador | La demo completa en el computador de la entrega |
 | 08:00–10:00 | **4 · Demo y pitch** | Rol 4 lidera, todos ensayan | Guion, video de respaldo, 2 ensayos con cronómetro |

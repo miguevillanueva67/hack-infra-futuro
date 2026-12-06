@@ -1,26 +1,31 @@
 # Estado · Rol 1 · Pagos (Payku)
 
-**Rama:** `escudo/pagos` · **Persona:** Miguel · **Última actualización:** (hora)
+**Rama:** `escudo/pagos` · **Persona:** Miguel · **Última actualización:** 2026-12-06 02:05
 
-**Situación:** SIN EMPEZAR
+**Situación:** LISTO PARA INTEGRAR (modo simulado). Falta solo lo que depende de Payku en el stand (claves del sandbox).
 <!-- Opciones: SIN EMPEZAR · TRABAJANDO · BLOQUEADO · LISTO PARA INTEGRAR · LISTO PARA DEMO -->
 
 ## Hecho
--
+- Tarea 1 · Simulador de Payku (`lib/escudo/pagos/simulado.ts`): cobros en `.data/payku-simulado.json`, pago al vendedor idempotente por orden (nunca paga dos veces), 6 bancos fijos, la cuenta completa nunca se guarda (solo los últimos 4 dígitos).
+- Tarea 2 · Checkout falso: página `/escudo/simulador/pago/[pagoId]` (aviso "no se mueve dinero real", monto, asunto, RUT de quien paga) y `POST /api/escudo/simulador/pagar`. Probado en navegador tamaño celular: otro RUT → "Pago bloqueado" y el cobro queda `rechazado` con el RUT que intentó; RUT correcto → `pagado` y vuelve a la orden. Si después del rechazo paga el comprador correcto, el cobro pasa a `pagado`.
+- Tarea 3 · Selector de modo (`lib/escudo/pagos/index.ts`): `obtenerProveedorPagos()` y `modoPagos()`; por defecto `simulado`.
+- Tarea 4 · Cliente Payku sandbox (`lib/escudo/pagos/payku.ts`) según el PDF de Renato, probado con `fetch` simulado. Se niega a usar producción (`api.payku.cl`). Los errores no muestran claves.
+- Resumen de la API en `lib/escudo/pagos/DOCS-PAYKU.md` con la lista "POR CONFIRMAR".
 
 ## En curso
--
+- Tarea 5 (prueba real en sandbox): espera las claves del stand de Payku.
 
 ## Bloqueos
--
+- Sin claves del sandbox todavía (Miguel pregunta en el stand). No bloquea la demo: el simulador es el respaldo.
 
 ## Necesito del orquestador
-<!-- Librerías nuevas, cambios de contrato, archivos fuera de tu rol -->
--
+- Para integrar (Rol 2): `servicioOrdenes` usa `obtenerProveedorPagos()` de `@/lib/escudo/pagos`. `urlRetorno` puede ser ruta relativa (`/escudo/c/...`) o absoluta con `ESCUDO_URL_BASE`; el checkout solo vuelve a rutas de esta misma app.
+- Aviso para Rol 3 y Rol 2: en esta versión de Next.js están activos los **Cache Components**. `export const dynamic` rompe el build, y leer `params`/`searchParams` en una página exige envolver esa parte en `<Suspense>` (ver `app/escudo/simulador/pago/[pagoId]/page.tsx`).
+- Opcional: agregar `PAYKU_MEDIO_PAGO=19` a `.env.example` (19 Fintoc, 26 Floid, 4 Etpay). Si no está, se usa 19.
 
 ## Última prueba
-- `npm test`: (sin correr)
-- `npm run build`: (sin correr)
+- `npm test`: 26 pruebas OK (20 del Rol 1).
+- `npm run build`: OK. `eslint` en mis archivos: sin errores.
 
 ## Decisiones y Plan B usados
--
+- La API de Payku no tiene documentación pública que encontráramos: el cliente sandbox sigue el PDF y lo dudoso queda marcado "POR CONFIRMAR" en `payku.ts`.

@@ -1,11 +1,11 @@
 import { responderExcepcion, responderOk } from "@/lib/escudo/ordenes/http";
-import { BANCOS } from "@/lib/escudo/ordenes/bancos";
+import { obtenerProveedorPagos } from "@/lib/escudo/pagos";
 
 // GET /api/escudo/bancos → { codigo, nombre }[]
-// TODO integración: usar obtenerProveedorPagos().listarBancos() del Rol 1 (en sandbox viene de Payku).
+// La lista viene del proveedor de pagos (simulador o Payku sandbox), la misma que valida "aceptar".
 export async function GET() {
   try {
-    return responderOk(BANCOS.map((b) => ({ ...b })));
+    return responderOk(await obtenerProveedorPagos().listarBancos());
   } catch (e) {
     return responderExcepcion(e);
   }

@@ -29,7 +29,9 @@ No encontramos una cifra oficial solo de estafas en compraventas entre personas.
 
 Más detalle en `notas/Competencia Escudo de Pago.md`.
 
-## 3. Entrevistas en la hackatón (las hace una persona, no Claude)
+## 3. Entrevistas (descartadas)
+
+El equipo decidió no hacer entrevistas (2026-12-06): el problema se respalda con las cifras de la sección 1. Las preguntas quedan como referencia por si un jurado pregunta "¿con quién lo validaron?" (respuesta honesta: "con datos públicos; validar con usuarios es el siguiente paso").
 
 5 personas, 3 minutos cada una. Anotar **frases textuales**, sin nombres completos ni datos personales.
 
@@ -46,7 +48,6 @@ Más detalle en `notas/Competencia Escudo de Pago.md`.
 | 4 | | | | | | |
 | 5 | | | | | | |
 
-**Plan B:** si no hay tiempo, hacer 2 entrevistas y usar las cifras con fuente de la sección 1.
 
 ## 4. Por qué nosotros frente a Trado
 

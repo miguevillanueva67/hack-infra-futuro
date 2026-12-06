@@ -13,7 +13,7 @@ Creatividad es el punto débil (existen Trado, Pulga y Dily): todo tu trabajo ap
 ### A. Investigación de mercado (02:45–04:00) → `docs/escudo/mercado.md`
 1. **Competencia a fondo:** que el `lector` lea las páginas de Trado (trado.cl), Pulga y Dily, y arma una tabla: precio, quién crea el link, cómo se libera la plata, si bloquea cuentas mula, si exige la cuenta al mismo RUT, si tiene límite C2C/Pyme, en qué se usa (marketplace, chat, en persona). Solo datos públicos, con su enlace.
 2. **Tamaño del problema:** cifras con fuente de estafas en compraventas y transferencias en Chile (por ejemplo, las causas por fraude récord de 2025 y las estafas con comprobantes falsos; hay fuentes en `notas/Resultado del plan de ideas.md`).
-3. **Entrevistas en la hackatón (la persona, no Claude):** 5 personas, 3 minutos cada una:
+3. ~~**Entrevistas en la hackatón**~~ **Descartadas por el equipo (2026-12-06):** se usan las cifras con fuente. Las preguntas quedan solo como referencia: 5 personas, 3 minutos cada una:
    - "¿Has comprado o vendido algo usado por WhatsApp, Instagram o Marketplace? ¿Cómo pagaste?"
    - "¿Te han estafado o casi? ¿Cómo?"
    - "¿Usarías un link donde la plata queda retenida hasta la entrega? ¿Pagarías 2,5 %?"
@@ -41,12 +41,12 @@ Resultado: una lista de **frases que sí podemos decir** en el pitch y frases pr
    4. Comprador paga → plata retenida.
    5. Se muestra el QR → vendedor lo escanea → comprobante de depósito.
    6. Ataque 2: se escanea de nuevo el mismo QR → no paga dos veces.
-2. **Pitch** con la plantilla de `notas/Pitch.md` (el orquestador la actualiza con lo que escribas): problema con una frase real de las entrevistas, la diferencia con Trado, la demo, cómo funciona por dentro (máquina de estados, pagador fijo, candado contra doble pago) y qué sigue (Postgres, verificación de identidad, envíos).
+2. **Pitch** con la plantilla de `notas/Pitch.md` (el orquestador la actualiza con lo que escribas): problema con las cifras con fuente de `docs/escudo/mercado.md`, la diferencia con Trado, la demo, cómo funciona por dentro (máquina de estados, pagador fijo, candado contra doble pago) y qué sigue (Postgres, verificación de identidad, envíos).
 3. **Ficha breve** (una página) para el jurado.
 4. **Prueba final** en el computador de la entrega (07:30–08:00) y **video de respaldo** grabando la pantalla con el guion completo.
 
 ## Plan B
-- No hay tiempo para entrevistas → 2 entrevistas y las cifras con fuente.
+- Sin entrevistas (decisión del equipo) → el problema se cuenta con las cifras con fuente.
 - Una afirmación legal no se puede confirmar → no se dice.
 
 ## Listo cuando

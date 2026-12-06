@@ -7,6 +7,15 @@
 
 > Mientras el Rol 1 no termine, usa un **proveedor falso propio** dentro de tus pruebas (`lib/escudo/ordenes/proveedor-falso.ts`, que cumpla `ProveedorPagos`). El servicio recibe el proveedor como parámetro (`crearServicioOrdenes(proveedor, repositorio)`), y `servicioOrdenes` usa `obtenerProveedorPagos()` del Rol 1 al integrar. Hasta entonces, deja esa línea comentada con `// TODO integración` y usa tu proveedor falso.
 
+## 🆕 Tarea nueva (02:45): Payku sandbox, en lugar de Miguel
+Desde ahora **Renato** se encarga de Payku sandbox (antes era la tarea 5 del Rol 1). Todo el código ya está integrado en `main`.
+1. En tu rama: `git fetch origin` y `git merge origin/main` (trae el cliente de Payku del Rol 1 y la integración).
+2. **La persona, no Claude:** ir al stand de Payku y preguntar lo de `plan/rol-1-pagos.md`, sección "Primero, la persona": las claves del sandbox, si hay retención de fondos (escrow) y si funciona `payer_rut`. **Pega tú** las claves en `.env.local` (`PAYKU_PUBLIC_TOKEN`, `PAYKU_PRIVATE_TOKEN`). Nunca en el chat, en el código ni en un commit.
+3. Prueba real: en PowerShell, `$env:ESCUDO_PRUEBA_SANDBOX=1; npx vitest run lib/escudo/pagos/sandbox.test.ts`.
+4. Si pasa, prueba la app con `ESCUDO_PAYKU_MODO=sandbox` en `.env.local` y `npm run dev`.
+5. Si hace falta corregir `lib/escudo/pagos/**`, hazlo en tu rama `escudo/ordenes` (Miguel ya no toca esos archivos) y anota en tu estado qué funcionó y qué no.
+6. **Plan B:** si en 30 minutos no funciona, la demo queda en modo `simulado`, que ya funciona completo.
+
 ## ⚠️ Arreglo pedido por el orquestador (02:10) · hacer primero
 La prueba del flujo completo (tu servicio + el simulador real del Rol 1) encontró una falla en el **ataque 1**:
 - El simulador del Rol 1, cuando paga otro RUT, deja el cobro en estado **`"rechazado"`** con `pagadorRut` = el RUT que intentó.
