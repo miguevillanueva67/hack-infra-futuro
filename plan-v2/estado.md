@@ -10,7 +10,7 @@
 - [x] Parte 0 · Base (contrato v2, errores nuevos, interruptor, vendedores)
 - [x] Parte 1 · Reglas del Nivel 1 y del Modo Pyme (declaración, SII simulado)
 - [x] Parte 2 · Enganche en la venta
-- [ ] Parte 3 · API v2
+- [x] Parte 3 · API v2
 - [ ] Parte 4 · Pantallas del vendedor (casilla de declaración y Modo Pyme)
 - [ ] Parte 5 · Mis ventas (conciliación)
 - [ ] Parte 6 · Informe de la plataforma al SII
@@ -20,14 +20,16 @@
 - Parte 0: `contratos-v2.ts` (perfil, declaración, Pyme, cumplimiento, resúmenes, rutas), 5 errores nuevos agregados a `contratos.ts` (sin cambiar los existentes) con sus mensajes, `v2/interruptor.ts`, `v2/vendedores.ts` (archivo `.data/vendedores.json`) y sus pruebas. Variables nuevas en `.env.example`.
 - Parte 1: `v2/sii-simulado.ts` (situación tributaria simulada; vendedor ficticio "Nicolás No-al-día"; semestres) y `v2/pyme.ts` (declaración, uso del mes, techo, solicitud Pyme validada, cumplimiento, verificación, anticipo de IVA pendiente, "Mis ventas" y CSV seguro contra fórmulas). Pruebas en `pyme.test.ts`.
 - Parte 2: enganche mínimo en `ordenes/servicio.ts`: opción `revisarVendedor` (si no viene, se usa el techo de la v1 tal cual); la app la pasa solo con `NEXT_PUBLIC_ESCUDO_V2=1` (`v2/app.ts`). Prueba `venta.test.ts`: sin v2 todo igual; con v2 se exige declaración y un Pyme vende sin techo. Diseño revisado en la sesión principal (sin subagente): la revisión es sincrónica y queda dentro del candado de `aceptar`.
+- Parte 3: API v2 del vendedor en `app/api/escudo/v2/` (vendedor, declaracion, pyme/solicitar, pyme/cumplimiento, pyme/verificar, ventas, ventas/csv) con `lib/escudo/v2/http.ts` (interruptor → V2_APAGADA, vendedor por su link, clave de plataforma, CSV con BOM). Probada en vivo: clave de comprador → CLAVE_INVALIDA; aceptar sin declaración → DECLARACION_REQUERIDA; con declaración → acepta; Pyme inválido y verificación sin pasos → errores claros; CSV descarga. Las rutas de la plataforma se hacen en la parte 6 junto con los informes.
 
 ## En curso
-- Parte 3 · API v2
+- Parte 4 · Pantallas del vendedor
 
 ## Bloqueos
 -
 
 ## Última prueba
+- Parte 3: `npm test` 72 OK + 1 omitida; `npm run build` OK; eslint sin errores; API probada en vivo
 - Parte 2: `npm test` 72 OK + 1 omitida; `npm run build` OK; eslint sin errores
 - Parte 1: `npm test` 69 OK + 1 omitida; `npm run build` OK; eslint sin errores
 - Parte 0: `npm test` 60 OK + 1 omitida; `npm run build` OK
